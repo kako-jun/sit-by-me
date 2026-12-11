@@ -2,7 +2,7 @@
 
 本制作の画像正本は `assets/images/`。配置変更は採用判定ではない。
 
-**置き場所の規則（パターン・種別・用途・許可リスト理由）の正本は台帳 [ファイル配置.yaml](../ledger/ファイル配置.yaml)**（検査は `scripts/verify_asset_layout.py`（画像ID規則）と `scripts/verify_index_reachable.rb`（全ファイルが配置規則に一致・INDEX から到達））。下の表は人向けの解説で、パターンは配置IDで表を引く。全体の入口は [INDEX](../INDEX.md)。
+**置き場所の規則（パターン・種別・用途・許可リスト理由）の正本は台帳 [ファイル配置.yaml](../ledger/ファイル配置.yaml)**（検査は `scripts/verify_asset_layout.py`（画像ID規則）と `scripts/verify_index_reachable.py`（全ファイルが配置規則に一致・INDEX から到達））。下の表は人向けの解説で、パターンは配置IDで表を引く。全体の入口は [INDEX](../INDEX.md)。
 
 ## 保存運用（#68決定、2026-10-19）
 
@@ -46,7 +46,7 @@
 | 外観参照 | 配置ID `asset-field-reference` | 実在パス例: `assets/images/fields/reference/<kebab-case>.webp`。外観参照専用（平置き・小文字英数とハイフンのみ）。mapの「実行時参照」には使わない |
 | 体内マスク（runtime切替前） | 配置ID `asset-field-masks` | 実在パス例: `assets/images/fields/masks/BDY-NN-{mask,traversal-edit,mask-overlay}.webp`（17箇所×3=51ファイル）。`mask`・`traversal-edit` は**可逆WebP（VP8L）**、`mask-overlay` は確認用の**非可逆WebP**。体内17MAPのマスク（#142）。台帳は blocked 維持で runtime 未切替 |
 | 斜め視点マスク（runtime切替前） | 配置ID `asset-field-masks` | 実在パス例: `assets/images/fields/masks/TRM-02-{mask,traversal-edit,mask-overlay}.webp`。寺町の斜め視点（#144）。形式は体内マスクと同じ（mask・edit は可逆WebP、overlay は非可逆）。入力JSON・結果は `docs/production/oblique-masks/`。台帳は blocked 維持（ready にしない） |
-| 戦闘背景 | 配置ID `asset-battle-backgrounds` | 実在パス例: `assets/images/battle-backgrounds/BGxxx.webp`（現存はBG001のみ（没・暫定残置。決定 BG001.rejected-provisional-keep）。BG002〜004・006〜009は削除済み、BG005も没で削除済み（2026-10-21）で、復元は git 履歴 `1bb09d0` から。戦闘背景の新規作成は別件）。下表 |
+| 戦闘背景 | 配置ID `asset-battle-backgrounds` | 実在パス例: `assets/images/battle-backgrounds/BGxxx.webp`（現存は BG011・BG012（2026-11-12 に採用。kako-jun 目視承認）。台帳は 戦闘背景.yaml。BG001（没）・BG002〜004・006〜009は削除済み、BG005も没で削除済み（2026-10-21）で、復元は git 履歴 `1bb09d0` から）。下表 |
 | フィールド感情吹き出し | 配置ID `asset-field-emotion` | 実在パス例: `assets/images/effects/field-emotion/field-emotion-{exclaim,question,dots}.png`。256x256 透過PNG（#170、[registry](../field-emotion-registry.md)）。配置は暫定（#139 と整合時に再検討） |
 | 人物共通の採用素材 | 配置ID `asset-shared-adopted` | 実在パス例: `assets/images/characters/shared/anonymous-elder-woman.webp`、`anonymous-kid-girl-short.webp`。透過切り抜き WebP。`-v数字` で終わる名は不可（候補は `shared/candidates/`） |
 | ブランド | 配置ID `asset-brand` | 実在パス例: `assets/images/brand/logo.svg`（正本）、`logo.png`（SVG派生、WebP化しない）。暫定の文字ロゴ（SIT BY ME）。ゲームIDではない。のち差し替え予定 |
@@ -60,11 +60,13 @@
 
 | BG ID | 元ファイル | 状態 |
 |---|---|---|
-| BG001 | bg-a.png | 没（比率はよいが立体が不自然）。暫定で残置し、よりよい戦闘背景ができたら同じパスに上書き予定。立体は参考にしない（比率のみ）。決定 BG001.rejected-provisional-keep |
+| BG001 | bg-a.png | 没・削除済み（2026-11-12。BG011 の採用に伴う退役。決定 BG001.rejected-provisional-keep は経緯）。現存しない |
+| BG011 | （生成） | 採用（2026-11-12。kako-jun 目視承認）。お遊戯会の舞台 |
+| BG012 | （生成） | 採用（2026-11-12。kako-jun 目視承認）。寺町の雪道 |
 | BG005 | stage-b.png | 没・削除済み（2026-10-21）。現存しない |
 
 M001の旧640px透過画像は移動で品質再承認しない。今後の再生成は敵スキルの45°・4グリッド契約を使い、既存画像をそのまま新規約passと扱わない。
 
 削除した147ファイルは再作成必須の背景44、対応するrebuild専用mask/config82、pre-sync重複10、失敗または更新中の未審査戦闘候補11。未審査候補の削除理由を画素不合格と捏造しない。削除でワークツリーから約203.3MiBを除去するが、Git履歴には復元可能な原本が残る。
 
-検証は `uv run python3 scripts/verify_asset_layout.py` と `ruby scripts/verify_map_ledger.rb`。画像byte hash、全移動先一意性、ID形式、旧path消失を確認する。実HTTPの画像読込は `uv run python3 -m unittest discover -s tests -v` で確認する。配信rootはリポジトリrootのまま。
+検証は `uv run python3 scripts/verify_asset_layout.py` と `uv run python3 scripts/verify_map_ledger.py`。画像byte hash、全移動先一意性、ID形式、旧path消失を確認する。実HTTPの画像読込は `uv run python3 -m unittest discover -s tests -v` で確認する。配信rootはリポジトリrootのまま。

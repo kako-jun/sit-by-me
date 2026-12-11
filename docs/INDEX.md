@@ -2,7 +2,7 @@
 
 > **移行WIPの再開入口**: [MIGRATION-RESUME](ledger/MIGRATION-RESUME.md)（2026-10-26。全体移行・最終レビュー・全検証は未完了）。
 
-リポ内の全ドキュメント・台帳・ツール・スキルへの入口。**ここからのリンクの連鎖で辿れないファイルは孤立としてエラー**になる（`ruby scripts/verify_index_reachable.rb`。置き場所の規則は台帳の [ファイル配置.yaml](ledger/ファイル配置.yaml)）。新しいファイルを足したら、このページか、ここから辿れるページにリンクを張る。
+リポ内の全ドキュメント・台帳・ツール・スキルへの入口。**ここからのリンクの連鎖で辿れないファイルは孤立としてエラー**になる（`uv run python3 scripts/verify_index_reachable.py`。置き場所の規則は台帳の [ファイル配置.yaml](ledger/ファイル配置.yaml)）。新しいファイルを足したら、このページか、ここから辿れるページにリンクを張る。
 
 > **運用（絶対）**: 台帳（`docs/ledger/*.yaml`）が情報の唯一のマスター。①決定は先に台帳の `決定.yaml` へ書き、Issue は決定IDを参照するだけ（Issue にだけ書かない）。②必須キー（`必須キー.yaml`）が欠けたMAPはプロンプトを作れない。表に収まらない決まりは各表の `特徴(自由記述)` へそのまま書く。③画像生成は台帳整理の完了と kako-jun の再開指示があるまでしない（現在は停止中）。④生成画像は Claude は見ない（kako-jun が見る）。⑤プロンプトの文面・寸法はコードに直書きせず台帳の `プロンプト文面`・`描画定数` を直す。手順は [フィールド背景のスキル](../.claude/skills/sit-field-background/SKILL.md)。
 
@@ -14,7 +14,7 @@
 
 表の一覧・行数・列は下の生成ビューを見る。関連:
 - 引き継ぎ（一時。第1段階の完了時に台帳へ吸収して削除）: [HANDOFF](ledger/handoff/HANDOFF.md)
-- 検証: `ruby scripts/verify_ledger.rb`（スキーマ・外部キー・鮮度）、`ruby scripts/audit_issue_decisions.rb`（Issue の決定候補と決定表の突合。結果は台帳の Issue点検.yaml）、`ruby scripts/verify_prompt_reflects_ledger.rb`（台帳の決定・採用要素・自由記述・窓列がプロンプトに漏れなく出るか。必須キー未決のMAP〔現状は無し。TRM-06〜17 は #191 で既定(要確認)を決定表へ入れて解消〕は『ゲートで停止』としてプロンプト反映検査の対象外。未決が解消してゲートが開いたMAPは自動で対象に入る）、`ruby scripts/verify_index_reachable.rb`（INDEX 到達性）
+- 検証: `uv run python3 scripts/verify_ledger.py`（スキーマ・外部キー・鮮度）、`uv run python3 scripts/audit_issue_decisions.py`（Issue の決定候補と決定表の突合。結果は台帳の Issue点検.yaml）、`uv run python3 scripts/verify_prompt_reflects_ledger.py`（台帳の決定・採用要素・自由記述・窓列がプロンプトに漏れなく出るか。必須キー未決のMAP〔現状は無し。TRM-06〜17 は #191 で既定(要確認)を決定表へ入れて解消〕は『ゲートで停止』としてプロンプト反映検査の対象外。未決が解消してゲートが開いたMAPは自動で対象に入る）、`uv run python3 scripts/verify_index_reachable.py`（INDEX 到達性）
 - ツール: [tools/README](../.claude/skills/sit-field-background/tools/README.md)
 - 素材の付随表: [素材共有](ledger/素材共有.yaml)（所有者以外の利用関係）、[素材更新](ledger/素材更新.yaml)（素材移行SHAから現物SHAへのSHA連鎖。検査ロジックは [asset_chain.py](../scripts/asset_chain.py)）、[素材メタデータ](ledger/素材メタデータ.yaml)・[素材メタデータ値](ledger/素材メタデータ値.yaml)（画像用JSONの安全化済み正本。[asset_metadata.py](../scripts/asset_metadata.py) の `build|check` で導出・検査）
 - 全派生物の再生成・鮮度検査: [build_ledger.py](../scripts/build_ledger.py) の `build|check`。MAPの元資料表は [map_source_views.py](../scripts/map_source_views.py) と [文書ビュー.yaml](ledger/文書ビュー.yaml) が管理する。
@@ -29,6 +29,7 @@
 ## 企画・仕様
 
 - 企画・物語: [企画メモ](concept.md)、[物語](story.md)、[年代別まとめ](timeline.md)、[アートディレクション](art-direction.md)
+- 早期デモ（全部入りサンプル）: [仕様の入口](demo/README.md)（原則・範囲・正本へのリンク。親 Issue #276）。サンプルのマップ（1マップ）は台帳の [サンプルMAP](ledger/サンプルMAP.yaml)。
 - ゲーム: [ゲームシステム](systems.md)、[ロードマップ](roadmap.md)、[決定ログ](decisions.md)、[素材の方針](assets-policy.md)、[戦闘演出の台帳](battle-effects-registry.md)、[フィールド感情表現の台帳](field-emotion-registry.md)
 - 戦闘・成長: [FF 戦闘ルール調査](ff-battle-rules.md)、[刃（刀）候補](blades.md)、[アビリティ候補](ability-candidates.md)、[ラーニング時期配置](learning-schedule.md)、[ボスのギミック](boss-gimmicks.md)
 - 敵: [モンスター台帳](monsters.md)、[ダンジョン別の敵](dungeon-enemies.md)、[敵の割り当て案](enemy-allocation.md)
@@ -53,8 +54,7 @@
 
 ## スクリプト・テスト
 
-- scripts: [asset_chain.py](../scripts/asset_chain.py), [asset_metadata.py](../scripts/asset_metadata.py), [audit_issue_decisions.rb](../scripts/audit_issue_decisions.rb), [build_map_prompt.rb](../scripts/build_map_prompt.rb), [fetch_bgm_sources.py](../scripts/fetch_bgm_sources.py), [ledger_required_keys.rb](../scripts/ledger_required_keys.rb), [ledger_yaml.rb](../scripts/ledger_yaml.rb), [make_logo.py](../scripts/make_logo.py), [map_graph.rb](../scripts/map_graph.rb), [md_table.rb](../scripts/md_table.rb), [render_body_topology.rb](../scripts/render_body_topology.rb), [render_late_topology.rb](../scripts/render_late_topology.rb), [render_map_atlas.rb](../scripts/render_map_atlas.rb), [render_sunnyland_topology.rb](../scripts/render_sunnyland_topology.rb), [svg_to_png.py](../scripts/svg_to_png.py), [verify_asset_layout.py](../scripts/verify_asset_layout.py), [verify_ledger.rb](../scripts/verify_ledger.rb), [verify_index_reachable.rb](../scripts/verify_index_reachable.rb), [verify_prompt_reflects_ledger.rb](../scripts/verify_prompt_reflects_ledger.rb), [verify_map_atlas.rb](../scripts/verify_map_atlas.rb), [verify_map_id_renumber.py](../scripts/verify_map_id_renumber.py), [verify_map_ledger.rb](../scripts/verify_map_ledger.rb), [verify_overseas_progression.rb](../scripts/verify_overseas_progression.rb)
-- tests: [test_asset_metadata.py](../tests/test_asset_metadata.py), [test_asset_migration.py](../tests/test_asset_migration.py), [test_body_topology.py](../tests/test_body_topology.py), [test_ledger.py](../tests/test_ledger.py), [test_map_atlas.py](../tests/test_map_atlas.py), [test_map_id_renumber.py](../tests/test_map_id_renumber.py), [test_map_topology.py](../tests/test_map_topology.py), [test_oblique_empty_edges.py](../tests/test_oblique_empty_edges.py), [test_oblique_outdoor_look_gate.py](../tests/test_oblique_outdoor_look_gate.py), [test_overseas_progression.py](../tests/test_overseas_progression.py)
+- スクリプト・テストの全ファイルは、下の「台帳の生成ビュー」の「スクリプト・テスト・スキルのファイル一覧」にある（実在ファイルから生成。手書きの一覧は持たない）。
 
 ## スキルとツール
 
@@ -68,7 +68,7 @@
 <!-- GENERATED:BEGIN ledger-views -->
 
 > **生成ビュー（手編集禁止）**。生成元: `docs/ledger/*.yaml`（表の定義は `.claude/skills/sit-field-background/tools/ledger_io.py` の `SCHEMA`・`TABLE_DOC`）。
-> 再生成: `uv run python3 .claude/skills/sit-field-background/tools/ledger_index.py build`（リポ直下で実行）。鮮度検査: `uv run python3 .claude/skills/sit-field-background/tools/ledger_index.py check`（`ruby scripts/verify_ledger.rb` に含まれる）。台帳を変えたら再生成して同じコミットに入れる。
+> 再生成: `uv run python3 .claude/skills/sit-field-background/tools/ledger_index.py build`（リポ直下で実行）。鮮度検査: `uv run python3 .claude/skills/sit-field-background/tools/ledger_index.py check`（`uv run python3 scripts/verify_ledger.py` に含まれる）。台帳を変えたら再生成して同じコミットに入れる。
 
 ### 台帳の表
 
@@ -84,29 +84,29 @@
 | [端](ledger/端.yaml) | 279 | MAP の端（戸口・開口・縁）。 | 端ID / MAP_ID / 適用時期 / 種別 / 壁 / 壁側 / 面 / 中心 / 沿い範囲 / 相手端 / 幅クラス / 状態 / 通路 / 建物部位ID / 備考 / 決定参照 / 属性JSON / 特徴(自由記述) |
 | [接続](ledger/接続.yaml) | 137 | 端と端の接続。図は ; 区切りで複数の接続図に属せる。属性JSON は {図ID: {辺の出力キー: 値(null=その図では出さない)}} で図ごとの上書きを持つ。 | 端A / 端B / 種別 / 期待 / ラベル / 方角A / 方角B / 外部 / 無効時期 / 図 / 主路・状態 / 出典注記 / 決定参照 / 属性JSON / 特徴(自由記述) |
 | [接続図設定](ledger/接続図設定.yaml) | 223 | 接続図の描画設定（図ID×項目）。 | 図ID / 項目 / 値 / 型 / 決定参照 |
-| [要素](ledger/要素.yaml) | 329 | MAP 内の要素（家具・物・樹木など）。 | MAP_ID / 適用時期 / 要素ID / 種別 / 名称 / 建物部位ID / 見た目 / 決定参照 / 属性JSON / 特徴(自由記述) |
+| [要素](ledger/要素.yaml) | 330 | MAP 内の要素（家具・物・樹木など）。 | MAP_ID / 適用時期 / 要素ID / 種別 / 名称 / 建物部位ID / 見た目 / 決定参照 / 属性JSON / 特徴(自由記述) |
 | [窓](ledger/窓.yaml) | 51 | MAP の壁の窓。 | 窓ID / MAP_ID / 適用時期 / 壁 / 壁側 / 中心 / 幅 / 種別 / 窓台 / 高さ / 状態 / 沿い範囲 / 建物窓列ID / 連番 / 備考 / 決定参照 / 属性JSON / 特徴(自由記述) |
 | [時期差分](ledger/時期差分.yaml) | 16 | MAP の時期ごとの差分。 | MAP_ID / 時期 / 項目 / 値 / 決定参照 |
 | [既定値](ledger/既定値.yaml) | 96 | 仮置きの既定値（要確認）。 | 既定ID / MAP_ID / 適用時期 / 内容 / 決定参照 |
 | [エリア固定](ledger/エリア固定.yaml) | 264 | エリア単位で固定する指定（机の天面・木の種類・台座など）。 | エリアID / 項目 / 値 / 型 / 決定参照 |
 | [装飾プール](ledger/装飾プール.yaml) | 150 | 装飾プールの設定。 | プールID / 項目 / 値 / 型 / 決定参照 |
 | [語彙](ledger/語彙.yaml) | 170 | 許す・禁じる語彙と英語プロンプト断片。 | 語彙ID / グループ / 値 / 英語断片 / 説明 |
-| [決定](ledger/決定.yaml) | 705 | kako-jun の決定（逐語・出典つき）。status に関係なくプロンプトへ入る。 | 決定ID / 日付 / 対象種別 / 対象ID / 対象名 / 決定の要点 / 逐語 / 出典 / 出典URL / 状態 / 置換先 / プロンプト出力 / 必須語 / 禁止語 / 対象MAP / 備考 / 特徴(自由記述) |
+| [決定](ledger/決定.yaml) | 732 | kako-jun の決定（逐語・出典つき）。status に関係なくプロンプトへ入る。 | 決定ID / 日付 / 対象種別 / 対象ID / 対象名 / 決定の要点 / 逐語 / 出典 / 出典URL / 状態 / 置換先 / プロンプト出力 / 必須語 / 禁止語 / 対象MAP / 備考 / 特徴(自由記述) |
 | [採用要素](ledger/採用要素.yaml) | 6 | 採用画像から次の絵へ継承する要素。 | 採用要素ID / 素材ID / 元MAP / 要素 / 内容 / 継承先MAP / 継承方法 / 状態 / 確認語 / 決定参照 / 特徴(自由記述) |
-| [素材](ledger/素材.yaml) | 1351 | 素材（画像・マスクなど。没も行で保持）。 | 素材ID / 所有者ID / 種別 / パス / 状態 / 日付 / 来歴 / sha256 / 特徴(自由記述) |
+| [素材](ledger/素材.yaml) | 1395 | 素材（画像・マスクなど。没も行で保持）。 | 素材ID / 所有者ID / 種別 / パス / 状態 / 日付 / 来歴 / sha256 / 特徴(自由記述) |
 | [素材共有](ledger/素材共有.yaml) | 3 | 所有者以外の人物・敵・召喚獣が同一素材を利用する明示的な関係。素材行を複製せず、出典を保持する。 | 共有ID / 利用者ID / 素材ID / 根拠 |
 | [素材更新](ledger/素材更新.yaml) | 285 | 元の素材移行SHAを保持したまま後続の上流更新を記録するSHA連鎖。出典commitと出典パスを必須とする。 | 更新ID / 素材ID / パス / 旧sha256 / 新sha256 / 出典commit / 出典パス / 根拠 |
 | [素材メタデータ](ledger/素材メタデータ.yaml) | 10 | 上流の画像用JSONを安全化してYAML正本に変換した出典とハッシュ。原文の秘匿値は保持しない。 | メタデータID / パス / 所有者ID / 原文sha256 / 安全化sha256 / 出典commit / 安全化方針 |
 | [素材メタデータ値](ledger/素材メタデータ値.yaml) | 1299 | 画像用JSONをJSONポインタ・型・値へ分解したYAML正本。JSONは再構築して生成する。 | メタデータID / JSONポインタ / 型 / 値 |
-| [生成物](ledger/生成物.yaml) | 39 | 派生物（JSON）の登録と鮮度検査用ハッシュ。 | 生成物ID / 種別 / パス / 元の表 / 入力ハッシュ / 生成日時 / 再生成コマンド / 備考 |
-| [必須キー](ledger/必須キー.yaml) | 146 | 対象テーブルごとの必須キー定義。 | 対象テーブル / キー / 必須度 / 条件 / 語彙グループ / 説明 |
-| [未決](ledger/未決.yaml) | 2003 | 未決（要確認）の一覧。 | 未決ID / 対象テーブル / 対象ID / キー / 内容 / 状態 / 解決決定ID |
+| [生成物](ledger/生成物.yaml) | 41 | 派生物（JSON）の登録と鮮度検査用ハッシュ。 | 生成物ID / 種別 / パス / 元の表 / 入力ハッシュ / 生成日時 / 再生成コマンド / 備考 |
+| [必須キー](ledger/必須キー.yaml) | 152 | 対象テーブルごとの必須キー定義。 | 対象テーブル / キー / 必須度 / 条件 / 語彙グループ / 説明 |
+| [未決](ledger/未決.yaml) | 2004 | 未決（要確認）の一覧。 | 未決ID / 対象テーブル / 対象ID / キー / 内容 / 状態 / 解決決定ID |
 | [キー別名](ledger/キー別名.yaml) | 20 | 列名・キー名の別名と正規名。 | 正規名 / 別名 / 対象テーブル / 説明 |
-| [Issue点検](ledger/Issue点検.yaml) | 529 | Issue の決定候補と決定表の突合結果（audit_issue_decisions.rb が更新。分類=決定表に反映済み／未反映(要取込み)／決定でない／対象外）。 | Issue番号 / コメントURL / 候補の要約 / 分類 / 決定ID / 備考 |
-| [ファイル配置](ledger/ファイル配置.yaml) | 69 | リポ内のファイルの置き場所規則（パターン・種別・用途・所有表/生成元・許可リスト理由）。asset-layout.md と verify_asset_layout.py の規則を合流した正本。 | 配置ID / パターン / 種別 / 用途 / 所有表 / 生成元 / 到達 / 入口 / 許可リスト理由 / 検査 / 備考 |
+| [Issue点検](ledger/Issue点検.yaml) | 529 | Issue の決定候補と決定表の突合結果（audit_issue_decisions.py が更新。分類=決定表に反映済み／未反映(要取込み)／決定でない／対象外）。 | Issue番号 / コメントURL / 候補の要約 / 分類 / 決定ID / 備考 |
+| [ファイル配置](ledger/ファイル配置.yaml) | 75 | リポ内のファイルの置き場所規則（パターン・種別・用途・所有表/生成元・許可リスト理由）。asset-layout.md と verify_asset_layout.py の規則を合流した正本。 | 配置ID / パターン / 種別 / 用途 / 所有表 / 生成元 / 到達 / 入口 / 許可リスト理由 / 検査 / 備考 |
 | [描画定数](ledger/描画定数.yaml) | 31 | 斜めツール（oblique_mock.py・oblique_topology.py）の寸法・視点・幅クラス・窓種別・台座の飾りの位置。コードはここを読む。 | 定数ID / グループ / 値 / 単位 / 説明 / コード内の名前 |
-| [プロンプト文面](ledger/プロンプト文面.yaml) | 181 | imagegen 用プロンプト・接続表・窓一覧・接続図に出る文面（{名前}=変数の差し込み口）。コードは oblique_text.text で読み、文面を直接持たない。 | 文面ID / 区分 / 文面 / 変数 / 使用箇所 / 備考 |
-| [戦闘背景](ledger/戦闘背景.yaml) | 2 | 戦闘背景の台帳（1行=1枚）。参照MAP・使う戦闘・カメラを持つ。エリア固定は継承。 | 背景ID / 名称 / エリア / 参照MAP / 使う戦闘 / カメラ / 状態 / 画像パス / 配信用複製 / 備考 |
+| [プロンプト文面](ledger/プロンプト文面.yaml) | 209 | imagegen 用プロンプト・接続表・窓一覧・接続図に出る文面（{名前}=変数の差し込み口）。コードは oblique_text.text で読み、文面を直接持たない。 | 文面ID / 区分 / 文面 / 変数 / 使用箇所 / 備考 |
+| [戦闘背景](ledger/戦闘背景.yaml) | 3 | 戦闘背景の台帳（1行=1枚）。参照MAP・使う戦闘・カメラを持つ。エリア固定は継承。 | 背景ID / 名称 / エリア / 参照MAP / 使う戦闘 / カメラ / 配置 / 状態 / 画像パス / 配信用複製 / 備考 |
 | [制作規約](ledger/制作規約.yaml) | 8 | 制作規約の台帳。元資料の提案と確定状態を区別して保持する。 | 規約ID / 対象種別 / 対象ID / 区分 / 内容 / 確度 / 根拠 |
 | [図配置](ledger/図配置.yaml) | 129 | MAPの接続模式図上の順序と座標。地理的な実距離ではない。 | 配置ID / エリアID / MAP_ID / 順番 / X / Y / 図ラベル / 備考 |
 | [エリア構造](ledger/エリア構造.yaml) | 16 | area JSON の体内部位分類など、模式図座標では表せない構造値。経路・型・値で保持する。 | 経路 / 型 / 値 / 根拠 |
@@ -119,7 +119,7 @@
 | [海外進行](ledger/海外進行.yaml) | 165 | 海外三塔の設計状態機械。経路ごとの型付き値からJSONを導出する。 | 経路 / 型 / 値 / 根拠 |
 | [敵](ledger/敵.yaml) | 96 | 敵の台帳。元資料の提案と確定状態を区別して保持する。 | 敵ID / 名称 / 分類 / 登場設定 / 属性 / 弱点・耐性 / 役割 / 遭遇状態 / 画像状態 / 根拠 / 特徴(自由記述) |
 | [召喚獣](ledger/召喚獣.yaml) | 8 | 召喚獣の台帳。元資料の提案と確定状態を区別して保持する。 | 召喚獣ID / 名称 / 登場・取得 / 属性 / 敵として戦うか / 画像状態 / 根拠 / 特徴(自由記述) |
-| [敵サイズ](ledger/敵サイズ.yaml) | 73 | 敵サイズの台帳。元資料の提案と確定状態を区別して保持する。 | サイズ行ID / 敵ID / 形態 / グリッド種別 / 根拠 |
+| [敵サイズ](ledger/敵サイズ.yaml) | 74 | 敵サイズの台帳。元資料の提案と確定状態を区別して保持する。 | サイズ行ID / 敵ID / 形態 / グリッド種別 / 根拠 |
 | [ダンジョン](ledger/ダンジョン.yaml) | 12 | ダンジョンの台帳。元資料の提案と確定状態を区別して保持する。 | ダンジョンID / 名称 / 含む地区・MAP / 時期 / 分ける理由 / 目標種数 / 備考 |
 | [敵配置](ledger/敵配置.yaml) | 70 | 敵配置の台帳。元資料の提案と確定状態を区別して保持する。 | 配置ID / 敵ID / 召喚獣ID / ダンジョンID / 対象MAP / 時期 / 名前・サイズ / 理由 / ラーニング / 役割 / 個性パターン案 / 画像状態 / 評価 / 報酬の個性 / 再戦可否 / 採用状態 / 出典 / 特徴(自由記述) |
 | [兼六園再登場](ledger/兼六園再登場.yaml) | 44 | 兼六園再登場の台帳。元資料の提案と確定状態を区別して保持する。 | 再登場ID / グループID / MAP_ID / 元ダンジョンID / 敵ID / 種数換算 / 理由 / 状態 |
@@ -145,6 +145,7 @@
 | [魔法](ledger/魔法.yaml) | 8 | 魔法の台帳。元資料の提案と確定状態を区別して保持する。 | 魔法ID / 属性 / 魔法名 / 効果 / 根拠 / 状態 |
 | [Issue出典](ledger/Issue出典.yaml) | 2065 | 全Issue本文・コメントの安全化済み出典。原文SHA256と安全化SHA256を区別する。 | 出典ID / Issue番号 / 種別 / URL / 投稿日 / 本文SHA256 / 安全化SHA256 / 本文 / 点検状態 / 備考 |
 | [Issue命題](ledger/Issue命題.yaml) | 3234 | Issue中の命題を分類し、決定・未決・既存台帳へ関連づける。 | 命題ID / 出典ID / 位置 / 要点 / 原文抜粋 / 帰属 / 分類 / 決定ID / 未決ID / 参照先 / 備考 |
+| [サンプルMAP](ledger/サンプルMAP.yaml) | 1 | 早期デモ（全部入りサンプル）専用のマップ（サンプルは1マップ。決定 DEMO.sample-single-map）。本編の MAP.yaml・接続.yaml は借りない・変えず、背景は流用元MAP（本編の採用済み画像）の1枚を流用する。 | サンプルID / 名称 / 屋内外 / 流用元MAP / 戦闘背景 / エンカウント / 起動イベント / 状態 / 決定参照 / 備考 |
 
 ### 台帳から導出した派生物（手編集禁止）
 
@@ -189,10 +190,12 @@
 | G-play-field-emotions | 感情吹き出しの宣言JSON | [assets/field/sit-field-emotions.json](../assets/field/sit-field-emotions.json) | `uv run python3 scripts/build_ledger.py build` |
 | G-play-save-opening_battle_start | name-name 再開用セーブJSON | [play/saves/opening_battle_start.save.json](../play/saves/opening_battle_start.save.json) | `uv run python3 scripts/build_ledger.py build` |
 | G-play-save-play_cancelled_promise_start | name-name 再開用セーブJSON | [play/saves/play_cancelled_promise_start.save.json](../play/saves/play_cancelled_promise_start.save.json) | `uv run python3 scripts/build_ledger.py build` |
+| G-play-event-sample_field | name-name 場面md | [play/events/sample_field.md](../play/events/sample_field.md) | `uv run python3 scripts/build_ledger.py build` |
+| G-play-save-sample_field_walk | name-name 再開用セーブJSON | [play/saves/sample_field_walk.save.json](../play/saves/sample_field_walk.save.json) | `uv run python3 scripts/build_ledger.py build` |
 
 ### ファイル配置規則
 
-置き場所の規則の正本は [ファイル配置.yaml](ledger/ファイル配置.yaml)。パターンは repo root からの相対パスに fullmatch する正規表現。到達=リンクのファイルは INDEX からのリンクの連鎖で辿れなければ孤立（`ruby scripts/verify_index_reachable.rb`）。
+置き場所の規則の正本は [ファイル配置.yaml](ledger/ファイル配置.yaml)。パターンは repo root からの相対パスに fullmatch する正規表現。到達=リンクのファイルは INDEX からのリンクの連鎖で辿れなければ孤立（`uv run python3 scripts/verify_index_reachable.py`）。
 
 | 配置ID | 種別 | 用途 | 到達 | 入口 |
 |---|---|---|---|---|
@@ -200,6 +203,7 @@
 | root-config | 設定 | Git 除外・Python 依存宣言（PyYAML）。ドキュメントではない | 許可 |  |
 | docs-index | ドキュメント | 全ドキュメント・台帳・ツール・スキルへの入口（表一覧は台帳からの生成ビュー） | リンク |  |
 | docs-top | ドキュメント | 企画・仕様・台帳（md）。docs 直下。INDEX から到達できること | リンク |  |
+| docs-demo | ドキュメント | 早期デモ（全部入りサンプル）の仕様の入口。決定・進捗・中身は持たず、台帳・Issue・各領域の正本へのリンクと原則だけ | リンク |  |
 | docs-bgm-data | データ | BGM録音・フレーズ YAML から生成する互換 CSV（手編集禁止） | リンク |  |
 | ledger-master | 台帳マスター | 日本語キー YAML。情報の唯一のマスター（人が編集する） | リンク |  |
 | ledger-views | 台帳の生成ビュー | 人が読む md ビュー（MAP・建物・決定・未決・採用要素・接続）。台帳から生成する（手編集禁止） | リンク |  |
@@ -215,6 +219,7 @@
 | oblique-masks-doc | ドキュメント | 斜め視点マスクの入力・結果の説明 | リンク |  |
 | oblique-masks-data | 機械出力 | 斜め視点マスクの入力JSON・register・結果 | 許可 | docs/production/oblique-masks/README.md |
 | oblique-mocks | 派生物・機械出力 | 斜め視点の plan・decor-pools・connections・dependency-graph（台帳から導出する JSON）と、MAPごとのモック・マスク・生成テイクの測定結果 | 許可 | docs/production/oblique-mocks/connections.md |
+| sample-field-mocks | 派生物・機械出力 | 早期デモのサンプル専用マップ SMP-01（時の最果て）の平面スペック、そこから決定論で作ったモック画像（設計の元）、フィールド背景の生成の送信文（e2/prompt.txt・e2/send.txt。sample_field_build.py が出す）。本編の台帳から導出する plan ではない | 許可 | docs/demo/README.md |
 | reference-area-landscape | 調査メモ | エリア景観（台帳 エリア景観.yaml の出典欄が指す）と団地・寺町の作り方の調査メモ。作業メモの保管 | リンク |  |
 | reviews | レビュー記録 | 独立レビュー（red-team）の日付つき記録 | 許可 | docs/reviews/artifact-redteam |
 | verification-body-docs | 生成ドキュメント | 体内の整合表・全接続一覧（自動生成） | リンク |  |
@@ -235,7 +240,8 @@
 | asset-field-legacy-masks | 画像正本 | 旧接続の検証専用マスク（可逆WebP） | 許可 | assets/images |
 | asset-field-reference | 画像正本 | 外観参照・採用基準状態（kebab-case・非可逆WebP品質85） | 許可 | assets/images |
 | asset-field-masks | 画像正本 | 体内・寺町（斜め視点）のマスク（mask・edit は可逆、overlay は非可逆。runtime 切替前） | 許可 | assets/images |
-| asset-battle-backgrounds | 画像正本 | 戦闘背景（台帳は 戦闘背景.yaml。現存はBG001（没・暫定残置。BG011 採用後に削除）。BG005は没・削除） | 許可 | assets/images |
+| asset-field-foreground | 画像正本 | サンプル専用マップ SMP-01 の前面レイヤー（name-name の `前面=`。柱の裏に人物が入ったとき柱が手前に見える部分だけ不透明な透過 WebP・可逆。Issue #286） | 許可 | assets/images |
+| asset-battle-backgrounds | 画像正本 | 戦闘背景（台帳は 戦闘背景.yaml。現存は BG011・BG012（採用。kako-jun 目視承認 2026-11-12）。BG001・BG005 は没・削除） | 許可 | assets/images |
 | asset-brand | 画像正本 | ブランド（暫定の文字ロゴ。svg が正本・png は派生） | 許可 | assets/images |
 | asset-ui | 画像正本 | ゲームUI用の実写的な画像素材（手のカーソル・選択中の印の円錐など）。名前は 内容-v数字.webp | 許可 | assets/images |
 | ledger-closure | 監査文書 | Issue #156 の元資料ごとの移行先と未解決ゲート | リンク |  |
@@ -263,7 +269,19 @@
 | play-field-md | 生成物（name-name 用 md） | イベント台帳から生成した一枚絵フィールド用の入口・共通定義・場面 md。name-name の scriptsDir=play として読まれる | 許可 | play/README.md |
 | field-character-forms | 生成物（人物の形態の目録JSON） | name-name の [人物の形態 目録=…] が読む、形態ごとのポーズ・歩行絵の一覧。素材のファイル名から生成 | 許可 | play/README.md |
 | field-play-background | 配信用の背景（再圧縮した複製） | name-name の /play の一枚絵フィールド用。採用画像（fields/reference/）と戦闘背景（battle-backgrounds/、台帳 戦闘背景.yaml の配信用複製列）を worker の raw 配信上限 1MiB に収めた複製。正本は元の採用画像 | 許可 | assets/images |
+| se-params | データ | 仮SEの合成パラメータ（ID ごと。ID と用途の一覧は docs/se-registry.md） | 許可 | docs/se-registry.md |
+| se-sounds | 派生物・機械出力 | 仮SEの音声（合成パラメータから生成） | 許可 | docs/se-registry.md |
+| se-manifest | データ | name-name の仮SE再生経路用の割当（ID→音声ファイル） | 許可 | docs/se-registry.md |
 | resume-point-ledger | 再開点の台帳の試作 | セーブから途中の場面を再開するための再開点（場面・位置・パーティ・戦闘）。play/saves/ のセーブ JSON の正本 | 許可 | play/README.md |
 | play-resume-saves | 生成物（再開用セーブ JSON） | name-name の ?resume= で読むセーブ。再開点の台帳から生成 | 許可 | play/README.md |
+
+### スクリプト・テスト・スキルのファイル一覧（実在ファイルから生成。手編集禁止）
+
+生成元: 台帳 [ファイル配置](ledger/ファイル配置.yaml) の配置ID（scripts・tests・skills-doc・skills-tools）のパターンに一致する実在ファイル。足したファイルは `build` で一覧に載り、孤立にならない。
+
+- スクリプト（scripts、38 件）: [asset_chain.py](../scripts/asset_chain.py)、[asset_metadata.py](../scripts/asset_metadata.py)、[audit_issue_decisions.py](../scripts/audit_issue_decisions.py)、[build_issue_provenance.py](../scripts/build_issue_provenance.py)、[build_ledger.py](../scripts/build_ledger.py)、[build_map_prompt.py](../scripts/build_map_prompt.py)、[content_ledger.py](../scripts/content_ledger.py)、[content_ledger_migrate_once.py](../scripts/content_ledger_migrate_once.py)、[content_ledger_views.py](../scripts/content_ledger_views.py)、[derive_blade_appstore.py](../scripts/derive_blade_appstore.py)、[fetch_bgm_sources.py](../scripts/fetch_bgm_sources.py)、[field_md.py](../scripts/field_md.py)、[ledger_required_keys.py](../scripts/ledger_required_keys.py)、[ledger_yaml.py](../scripts/ledger_yaml.py)、[make_logo.py](../scripts/make_logo.py)、[map_graph.py](../scripts/map_graph.py)、[map_source_views.py](../scripts/map_source_views.py)、[md_table.py](../scripts/md_table.py)、[preview_event.py](../scripts/preview_event.py)、[render_body_topology.py](../scripts/render_body_topology.py)、[render_late_topology.py](../scripts/render_late_topology.py)、[render_map_atlas.py](../scripts/render_map_atlas.py)、[render_sunnyland_topology.py](../scripts/render_sunnyland_topology.py)、[resume_saves.py](../scripts/resume_saves.py)、[se_synth.py](../scripts/se_synth.py)、[svg_to_png.py](../scripts/svg_to_png.py)、[verify_asset_layout.py](../scripts/verify_asset_layout.py)、[verify_content_ledger.py](../scripts/verify_content_ledger.py)、[verify_domain_ledger.py](../scripts/verify_domain_ledger.py)、[verify_index_reachable.py](../scripts/verify_index_reachable.py)、[verify_ledger.py](../scripts/verify_ledger.py)、[verify_map_atlas.py](../scripts/verify_map_atlas.py)、[verify_map_id_renumber.py](../scripts/verify_map_id_renumber.py)、[verify_map_ledger.py](../scripts/verify_map_ledger.py)、[verify_overseas_progression.py](../scripts/verify_overseas_progression.py)、[verify_prompt_reflects_ledger.py](../scripts/verify_prompt_reflects_ledger.py)、[verify_seam_boundaries.py](../scripts/verify_seam_boundaries.py)、[walk_viewer.py](../scripts/walk_viewer.py)
+- テスト（tests、27 件）: [ledger_test_support.py](../tests/ledger_test_support.py)、[test_asset_metadata.py](../tests/test_asset_metadata.py)、[test_asset_migration.py](../tests/test_asset_migration.py)、[test_battle_bg_build.py](../tests/test_battle_bg_build.py)、[test_body_topology.py](../tests/test_body_topology.py)、[test_content_ledger.py](../tests/test_content_ledger.py)、[test_domain_ledger.py](../tests/test_domain_ledger.py)、[test_e2_extra_refs.py](../tests/test_e2_extra_refs.py)、[test_e2_relativize.py](../tests/test_e2_relativize.py)、[test_e2_size_gate.py](../tests/test_e2_size_gate.py)、[test_field_md.py](../tests/test_field_md.py)、[test_index_file_listing.py](../tests/test_index_file_listing.py)、[test_issue_provenance.py](../tests/test_issue_provenance.py)、[test_ledger.py](../tests/test_ledger.py)、[test_ledger_typed.py](../tests/test_ledger_typed.py)、[test_map_atlas.py](../tests/test_map_atlas.py)、[test_map_id_renumber.py](../tests/test_map_id_renumber.py)、[test_map_topology.py](../tests/test_map_topology.py)、[test_oblique_empty_edges.py](../tests/test_oblique_empty_edges.py)、[test_oblique_knowhow_docs.py](../tests/test_oblique_knowhow_docs.py)、[test_oblique_outdoor_look_gate.py](../tests/test_oblique_outdoor_look_gate.py)、[test_oblique_retaining_pink.py](../tests/test_oblique_retaining_pink.py)、[test_oblique_stale.py](../tests/test_oblique_stale.py)、[test_overseas_progression.py](../tests/test_overseas_progression.py)、[test_preview_event_freshness.py](../tests/test_preview_event_freshness.py)、[test_sample_map_ledger.py](../tests/test_sample_map_ledger.py)、[test_se_synth.py](../tests/test_se_synth.py)
+- スキルの手順書（skills-doc、15 件）: [sit-artifact-redteam/SKILL.md](../.claude/skills/sit-artifact-redteam/SKILL.md)、[sit-battle-background/SKILL.md](../.claude/skills/sit-battle-background/SKILL.md)、[sit-battle-effect/SKILL.md](../.claude/skills/sit-battle-effect/SKILL.md)、[sit-character-sprite/SKILL.md](../.claude/skills/sit-character-sprite/SKILL.md)、[sit-enemy-sprite/SKILL.md](../.claude/skills/sit-enemy-sprite/SKILL.md)、[sit-field-background/SKILL.md](../.claude/skills/sit-field-background/SKILL.md)、[sit-field-background/body-appendix.md](../.claude/skills/sit-field-background/body-appendix.md)、[sit-field-background/gates.md](../.claude/skills/sit-field-background/gates.md)、[sit-field-background/issue-template.md](../.claude/skills/sit-field-background/issue-template.md)、[sit-field-background/pitfalls.md](../.claude/skills/sit-field-background/pitfalls.md)、[sit-field-background/tools/README.md](../.claude/skills/sit-field-background/tools/README.md)、[sit-field-mask/SKILL.md](../.claude/skills/sit-field-mask/SKILL.md)、[sit-map-enemy-sprite/SKILL.md](../.claude/skills/sit-map-enemy-sprite/SKILL.md)、[sit-npc-dialogue/SKILL.md](../.claude/skills/sit-npc-dialogue/SKILL.md)、[sit-summon-sprite/SKILL.md](../.claude/skills/sit-summon-sprite/SKILL.md)
+- スキルのツール（skills-tools、42 件）: [sit-battle-background/tools/battle_base.py](../.claude/skills/sit-battle-background/tools/battle_base.py)、[sit-battle-background/tools/battle_bg_build.py](../.claude/skills/sit-battle-background/tools/battle_bg_build.py)、[sit-field-background/tools/body_floor_overlay.py](../.claude/skills/sit-field-background/tools/body_floor_overlay.py)、[sit-field-background/tools/body_geometry.py](../.claude/skills/sit-field-background/tools/body_geometry.py)、[sit-field-background/tools/body_geometry_json.py](../.claude/skills/sit-field-background/tools/body_geometry_json.py)、[sit-field-background/tools/body_layout.py](../.claude/skills/sit-field-background/tools/body_layout.py)、[sit-field-background/tools/body_mask_export.py](../.claude/skills/sit-field-background/tools/body_mask_export.py)、[sit-field-background/tools/body_register.py](../.claude/skills/sit-field-background/tools/body_register.py)、[sit-field-background/tools/body_sheet.py](../.claude/skills/sit-field-background/tools/body_sheet.py)、[sit-field-background/tools/body_step_scan.py](../.claude/skills/sit-field-background/tools/body_step_scan.py)、[sit-field-background/tools/build_body_prompt.py](../.claude/skills/sit-field-background/tools/build_body_prompt.py)、[sit-field-background/tools/check_body_image.py](../.claude/skills/sit-field-background/tools/check_body_image.py)、[sit-field-background/tools/layout_guide.py](../.claude/skills/sit-field-background/tools/layout_guide.py)、[sit-field-background/tools/ledger_body_migrate_once.py](../.claude/skills/sit-field-background/tools/ledger_body_migrate_once.py)、[sit-field-background/tools/ledger_build.py](../.claude/skills/sit-field-background/tools/ledger_build.py)、[sit-field-background/tools/ledger_csv_to_yaml_once.py](../.claude/skills/sit-field-background/tools/ledger_csv_to_yaml_once.py)、[sit-field-background/tools/ledger_flat.py](../.claude/skills/sit-field-background/tools/ledger_flat.py)、[sit-field-background/tools/ledger_index.py](../.claude/skills/sit-field-background/tools/ledger_index.py)、[sit-field-background/tools/ledger_io.py](../.claude/skills/sit-field-background/tools/ledger_io.py)、[sit-field-background/tools/ledger_map_migrate_once.py](../.claude/skills/sit-field-background/tools/ledger_map_migrate_once.py)、[sit-field-background/tools/ledger_migrate_once.py](../.claude/skills/sit-field-background/tools/ledger_migrate_once.py)、[sit-field-background/tools/ledger_query.py](../.claude/skills/sit-field-background/tools/ledger_query.py)、[sit-field-background/tools/ledger_views.py](../.claude/skills/sit-field-background/tools/ledger_views.py)、[sit-field-background/tools/ledger_write_rows.py](../.claude/skills/sit-field-background/tools/ledger_write_rows.py)、[sit-field-background/tools/oblique_build.py](../.claude/skills/sit-field-background/tools/oblique_build.py)、[sit-field-background/tools/oblique_common.py](../.claude/skills/sit-field-background/tools/oblique_common.py)、[sit-field-background/tools/oblique_e2_measure.py](../.claude/skills/sit-field-background/tools/oblique_e2_measure.py)、[sit-field-background/tools/oblique_e2_run.sh](../.claude/skills/sit-field-background/tools/oblique_e2_run.sh)、[sit-field-background/tools/oblique_e2_schedule.py](../.claude/skills/sit-field-background/tools/oblique_e2_schedule.py)、[sit-field-background/tools/oblique_freshness.py](../.claude/skills/sit-field-background/tools/oblique_freshness.py)、[sit-field-background/tools/oblique_mask.py](../.claude/skills/sit-field-background/tools/oblique_mask.py)、[sit-field-background/tools/oblique_material_sheet.py](../.claude/skills/sit-field-background/tools/oblique_material_sheet.py)、[sit-field-background/tools/oblique_mock.py](../.claude/skills/sit-field-background/tools/oblique_mock.py)、[sit-field-background/tools/oblique_prompt_probe.py](../.claude/skills/sit-field-background/tools/oblique_prompt_probe.py)、[sit-field-background/tools/oblique_register.py](../.claude/skills/sit-field-background/tools/oblique_register.py)、[sit-field-background/tools/oblique_text.py](../.claude/skills/sit-field-background/tools/oblique_text.py)、[sit-field-background/tools/oblique_topology.py](../.claude/skills/sit-field-background/tools/oblique_topology.py)、[sit-field-background/tools/oblique_town.py](../.claude/skills/sit-field-background/tools/oblique_town.py)、[sit-field-background/tools/pasteback.py](../.claude/skills/sit-field-background/tools/pasteback.py)、[sit-field-background/tools/sample_field_build.py](../.claude/skills/sit-field-background/tools/sample_field_build.py)、[sit-field-background/tools/sample_field_pillars.py](../.claude/skills/sit-field-background/tools/sample_field_pillars.py)、[sit-field-background/tools/sample_field_run.sh](../.claude/skills/sit-field-background/tools/sample_field_run.sh)
 
 <!-- GENERATED:END ledger-views -->

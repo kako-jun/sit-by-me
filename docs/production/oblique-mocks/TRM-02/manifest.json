@@ -65,7 +65,7 @@
      2
     ]
    },
-   "input_sha": "757f897b640994ea73a2e07d5dc81872428797e78f8ed42b2e7bd6a99d908be6",
+   "input_sha": "1b2eda0eddca219afbebeb57be0a3c105100ef77f7c33389070d0e7e910ed70a",
    "outputs": {
     "TRM-02-exits.png": "2ac804c0aaa2654e02eeafbeeeb69aa36189d7214aa65161b3da32bef98ade3f",
     "TRM-02-mask.json": "e1d6593b47ee4f7498051012bc25c7e7e30bcd0fc0f5bee69296363db58ca6d2",
@@ -75,7 +75,7 @@
    "white_components": 4
   },
   "mock": {
-   "input_sha": "757f897b640994ea73a2e07d5dc81872428797e78f8ed42b2e7bd6a99d908be6",
+   "input_sha": "1b2eda0eddca219afbebeb57be0a3c105100ef77f7c33389070d0e7e910ed70a",
    "outputs": {
     "TRM-02-clean.png": "a4ba7b19c38f19052ee5685cafdb46b8a847e588958d18b33878ca43f5933bc4",
     "TRM-02-review.png": "14d2f334cff881735e6faa37fe110e453acb6e9e0db91a2ba0cec7c5aa47a440"
@@ -83,7 +83,7 @@
    "status": "ok"
   },
   "occlusion": {
-   "input_sha": "757f897b640994ea73a2e07d5dc81872428797e78f8ed42b2e7bd6a99d908be6",
+   "input_sha": "1b2eda0eddca219afbebeb57be0a3c105100ef77f7c33389070d0e7e910ed70a",
    "outputs": {
     "TRM-02-occlusion-depth.png": "7b1c6aa0f37567e35c9acbf224ae73fa333b074290963c389661ff8d4565d330",
     "TRM-02-occlusion-edit.png": "3cf4489009d70a1d848b9b5a5b4ac68ce9f19f607241ef90e98cffb657a6c450",
@@ -94,16 +94,16 @@
    "status": "ok"
   },
   "prompt": {
-   "input_sha": "d1aed0d168ed31ac40c9aae722498bffe27d54bb52de36d1cef16c2a309b2f31",
+   "input_sha": "fbdc19aba4dad4193c912a90251872c29487e7b4f919e6b3c976f39b535db536",
    "outputs": {
-    "TRM-02-edit-prompt.txt": "33e57a6180a4a5f9cf61298cf0b7a6ad765ca97145dad48c289f1dc5b2530163"
+    "TRM-02-edit-prompt.txt": "abfbd002f60833e7dc0d74de3ded88290f891ed9508743bc3acb6aaded10e529"
    },
    "status": "ok",
    "unadopted_dependencies": []
   },
   "validate": {
    "errors": [],
-   "input_sha": "508d986140f53b2c40454b7a82e38bb672ae5e6de6e32a26932d6946219c708c",
+   "input_sha": "2bff49e8ac5755eaab9451eec23ffd0171402379a5e9aec809d3c532a62cb719",
    "outputs": {},
    "status": "ok",
    "warnings": [
@@ -114,7 +114,7 @@
    ]
   },
   "wire": {
-   "input_sha": "1502b415e1810edb7093e761df6d40098ddc980510f657a0d4b9d2d3f87b9352",
+   "input_sha": "7529ce6ae93f863ffea96d0b0a190666d00f008ad7cd8a75436d30f1eae22de9",
    "outputs": {
     "wire-TRM-02.png": "e567893d35a7c1bcd8691538f5dc04bd1a2e795e3785fd07c67c27d3910529e1"
    },

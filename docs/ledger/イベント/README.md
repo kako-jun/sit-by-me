@@ -12,7 +12,7 @@
 
 ## プレビューの生成
 
-[プレビュー生成スクリプト](../../../scripts/preview_event.py) を `uv run python3 scripts/preview_event.py` で実行すると、各イベントのmdと[目次](../../production/event-preview/README.md)・[全編通読用](../../production/event-preview/all_events.md)を生成する。本文・条件・前後関係は人間レビュー用の仮稿。表示順は閲覧用で、ゲームの進行順を確定しない。台帳メタデータと脚本本文の整合、実際の画面表示やゲームへの接続は保証しない。
+[プレビュー生成スクリプト](../../../scripts/preview_event.py) を `uv run python3 scripts/preview_event.py` で実行すると、各イベントのmdと[目次](../../production/event-preview/README.md)・[全編通読用](../../production/event-preview/all_events.md)を生成する。本文・条件・前後関係は人間レビュー用の仮稿。表示順は閲覧用で、ゲームの進行順を確定しない。`uv run python3 scripts/preview_event.py check` は再生成結果と現行ファイルの一致を検査し（`build_ledger.py check` からも呼ばれ、`build_ledger.py build` でも再生成される）、台帳を変えて再生成し忘れた古い仮稿を検出する。台帳メタデータと脚本本文の整合、実際の画面表示やゲームへの接続は保証しない。
 
 ## 一枚絵フィールドで動く md の生成（#250 第一歩）
 
@@ -36,4 +36,4 @@
 
 ## 途中の場面から始める（再開点）
 
-オープニングを毎回通らず、任意の場面から確認するための仕組み（#250）。再開点は `docs/ledger/再開点/<再開点ID>.yaml`（場面ID・位置・向き・パーティ・戦闘）が正本で、[生成スクリプト](../../../scripts/resume_saves.py) が `play/saves/<再開点ID>.save.json` を作る（`field_md.py` の出力に含まれ、`build_ledger.py build` / `check` の対象）。台帳に実在する人物・敵だけを使う。`再開直後` 列（空欄、または `場面開始を起こす`）で、セーブの `field.fireAuto: true`（name-name Issue #1155）を付ける。手順は [play/README.md](../../../play/README.md)。
+オープニングを毎回通らず、任意の場面から確認するための仕組み（#250）。再開点は `docs/ledger/再開点/<再開点ID>.yaml`（場面ID・位置・向き・パーティ・戦闘）が正本で、[生成スクリプト](../../../scripts/resume_saves.py) が `play/saves/<再開点ID>.save.json` を作る（`field_md.py` の出力に含まれ、`build_ledger.py build` / `check` の対象）。台帳に実在する人物・敵だけを使う。`再開直後` 列（空欄、または `場面開始を起こす`）で、セーブの `field.fireAuto: true`（name-name Issue #1155）を付ける。`戦闘脚本ID` 列（戦闘のある再開点だけ）を書くとセーブの `battle.script`（経過ターン 0・発動済み/参戦/逃走なし。name-name #1233）が出る。id は場面と同名のイベント台帳（このディレクトリの `<場面ID>.yaml`）の脚本の `[戦闘 id]` と照合し、無い・戦闘の無い再開点に付けると FAIL。手順は [play/README.md](../../../play/README.md)。
