@@ -177,12 +177,12 @@
 | G-asset-migration | 素材移行JSON | [docs/production/20261018-asset-migration.json](production/20261018-asset-migration.json) | `uv run python3 scripts/build_ledger.py build` |
 | G-bgm-sources-csv | BGM CSVビュー | [docs/bgm-sources.csv](bgm-sources.csv) | `uv run python3 scripts/build_ledger.py build` |
 | G-bgm-phrases-csv | BGM CSVビュー | [docs/bgm-phrases.csv](bgm-phrases.csv) | `uv run python3 scripts/build_ledger.py build` |
-| G-play-script | name-name 入口md | [play/script.md](../play/script.md) | `uv run python3 scripts/build_ledger.py build` |
-| G-play-data | name-name 共通定義md | [play/data.md](../play/data.md) | `uv run python3 scripts/build_ledger.py build` |
+| G-play-script | name-name 入口md | [play/ja/script.md](../play/ja/script.md) | `uv run python3 scripts/build_ledger.py build` |
+| G-play-data | name-name 共通定義md | [play/ja/data.md](../play/ja/data.md) | `uv run python3 scripts/build_ledger.py build` |
 | G-play-readme | play/ の説明 | [play/README.md](../play/README.md) | `uv run python3 scripts/build_ledger.py build` |
-| G-play-event-opening_battle | name-name 場面md | [play/events/opening_battle.md](../play/events/opening_battle.md) | `uv run python3 scripts/build_ledger.py build` |
-| G-play-event-evacuation_after_play | name-name 場面md | [play/events/evacuation_after_play.md](../play/events/evacuation_after_play.md) | `uv run python3 scripts/build_ledger.py build` |
-| G-play-event-play_cancelled_promise | name-name 場面md | [play/events/play_cancelled_promise.md](../play/events/play_cancelled_promise.md) | `uv run python3 scripts/build_ledger.py build` |
+| G-play-event-opening_battle | name-name 場面md | [play/ja/events/opening_battle.md](../play/ja/events/opening_battle.md) | `uv run python3 scripts/build_ledger.py build` |
+| G-play-event-evacuation_after_play | name-name 場面md | [play/ja/events/evacuation_after_play.md](../play/ja/events/evacuation_after_play.md) | `uv run python3 scripts/build_ledger.py build` |
+| G-play-event-play_cancelled_promise | name-name 場面md | [play/ja/events/play_cancelled_promise.md](../play/ja/events/play_cancelled_promise.md) | `uv run python3 scripts/build_ledger.py build` |
 | G-play-character-forms | 人物の形態の目録JSON | [assets/field/sit-character-forms.json](../assets/field/sit-character-forms.json) | `uv run python3 scripts/build_ledger.py build` |
 | G-play-save-opening_battle_fight | name-name 再開用セーブJSON | [play/saves/opening_battle_fight.save.json](../play/saves/opening_battle_fight.save.json) | `uv run python3 scripts/build_ledger.py build` |
 | G-play-save-playground_walk | name-name 再開用セーブJSON | [play/saves/playground_walk.save.json](../play/saves/playground_walk.save.json) | `uv run python3 scripts/build_ledger.py build` |
@@ -190,7 +190,7 @@
 | G-play-field-emotions | 感情吹き出しの宣言JSON | [assets/field/sit-field-emotions.json](../assets/field/sit-field-emotions.json) | `uv run python3 scripts/build_ledger.py build` |
 | G-play-save-opening_battle_start | name-name 再開用セーブJSON | [play/saves/opening_battle_start.save.json](../play/saves/opening_battle_start.save.json) | `uv run python3 scripts/build_ledger.py build` |
 | G-play-save-play_cancelled_promise_start | name-name 再開用セーブJSON | [play/saves/play_cancelled_promise_start.save.json](../play/saves/play_cancelled_promise_start.save.json) | `uv run python3 scripts/build_ledger.py build` |
-| G-play-event-sample_field | name-name 場面md | [play/events/sample_field.md](../play/events/sample_field.md) | `uv run python3 scripts/build_ledger.py build` |
+| G-play-event-sample_field | name-name 場面md | [play/ja/events/sample_field.md](../play/ja/events/sample_field.md) | `uv run python3 scripts/build_ledger.py build` |
 | G-play-save-sample_field_walk | name-name 再開用セーブJSON | [play/saves/sample_field_walk.save.json](../play/saves/sample_field_walk.save.json) | `uv run python3 scripts/build_ledger.py build` |
 
 ### ファイル配置規則
@@ -266,7 +266,7 @@
 | event-planning-prototype | イベント棚卸しの試作 | 既存 E の整理用の枠と場面候補一覧 | リンク |  |
 | event-preview-prototype | 生成物の試作 | イベント台帳から生成した name-name 脚本のレビュー用プレビュー | リンク |  |
 | play-readme | 生成物の説明 | name-name の /play が読む md の置き場（play/）の説明。台帳から生成 | リンク |  |
-| play-field-md | 生成物（name-name 用 md） | イベント台帳から生成した一枚絵フィールド用の入口・共通定義・場面 md。name-name の scriptsDir=play として読まれる | 許可 | play/README.md |
+| play-field-md | 生成物（name-name 用 md） | イベント台帳から生成した一枚絵フィールド用の入口・共通定義・場面 md。name-name の scriptsDirs.ja=play/ja として読まれる | 許可 | play/README.md |
 | field-character-forms | 生成物（人物の形態の目録JSON） | name-name の [人物の形態 目録=…] が読む、形態ごとのポーズ・歩行絵の一覧。素材のファイル名から生成 | 許可 | play/README.md |
 | field-play-background | 配信用の背景（再圧縮した複製） | name-name の /play の一枚絵フィールド用。採用画像（fields/reference/）と戦闘背景（battle-backgrounds/、台帳 戦闘背景.yaml の配信用複製列）を worker の raw 配信上限 1MiB に収めた複製。正本は元の採用画像 | 許可 | assets/images |
 | se-params | データ | 仮SEの合成パラメータ（ID ごと。ID と用途の一覧は docs/se-registry.md） | 許可 | docs/se-registry.md |
