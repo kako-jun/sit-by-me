@@ -25,8 +25,8 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 EVENTS = ROOT / "docs/ledger/イベント"
 OUT = ROOT / "play"
-# name-name の worker は scriptsDir 直下 + サブディレクトリ1段だけを列挙する。
-# play/ を scriptsDir にすれば、play/script.md（入口）・play/data.md・play/events/*.md が全部拾われる。
+# name-name の worker は scriptsDirs.ja 直下 + サブディレクトリ1段だけを列挙する。
+# play/ja/ を scriptsDirs.ja にすれば、play/ja/script.md（入口）・play/ja/data.md・play/ja/events/*.md が全部拾われる。
 FORMS = ROOT / "assets/field/sit-character-forms.json"
 TRIGGER_AUTO_ONCE = "場面開始・1回"  # 発火条件の許容値（空欄は「別イベントから起動」でトリガーなし）
 # 「FF の見た目」の定義（作品全体で共通。台帳の列にはしない）。決定の出典:
@@ -420,18 +420,18 @@ def render_data(records, sample=None):
 
 
 def render_readme(records, sample=None):
-    rows = ["| 生成ファイル | 正本 |", "|---|---|", "| [script.md](script.md)（入口） | 台帳 docs/ledger/イベント/%s.yaml の出現位置 |" % ENTRY_EVENT,
-            "| [data.md](data.md) | 敵.yaml・人物.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |"]
+    rows = ["| 生成ファイル | 正本 |", "|---|---|", "| [script.md](ja/script.md)（入口） | 台帳 docs/ledger/イベント/%s.yaml の出現位置 |" % ENTRY_EVENT,
+            "| [data.md](ja/data.md) | 敵.yaml・人物.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |"]
     for ident in FIELD_EVENTS:
-        rows.append(f"| [events/{ident}.md](events/{ident}.md) | [{ident}.yaml](../docs/ledger/イベント/{ident}.yaml) |")
+        rows.append(f"| [events/{ident}.md](ja/events/{ident}.md) | [{ident}.yaml](../docs/ledger/イベント/{ident}.yaml) |")
     if sample:
-        rows.append(f"| [events/{SAMPLE_SCENE}.md](events/{SAMPLE_SCENE}.md)（{SAMPLE_NOTE}。歩ける場面・エンカウント） | [サンプルMAP.yaml](../docs/ledger/サンプルMAP.yaml)（[docs/demo/README.md](../docs/demo/README.md)） |")
+        rows.append(f"| [events/{SAMPLE_SCENE}.md](ja/events/{SAMPLE_SCENE}.md)（{SAMPLE_NOTE}。歩ける場面・エンカウント） | [サンプルMAP.yaml](../docs/ledger/サンプルMAP.yaml)（[docs/demo/README.md](../docs/demo/README.md)） |")
     return "\n".join([
         _head("各台帳の「暫定」列を参照"),
         "# play/（name-name の /play が読む md）",
         "",
         "**生成物。台帳が正本。編集しない。** `uv run python3 scripts/build_ledger.py build` で作り直す。",
-        "name-name の worker が `scriptsDir=play` として `play/` 直下とサブディレクトリ1段（`events/`）の md を読む。",
+        "name-name の worker が `scriptsDirs.ja=play/ja` として `play/ja/` 直下とサブディレクトリ1段（`events/`）の md を読む。",
         "暫定の項目と理由は各台帳の「暫定」列が正本（ここには複製しない）。台帳の状態は blocked のまま。",
         "",
         *rows,
@@ -565,13 +565,13 @@ def outputs():
             raise SystemExit(f"{path.stem}: 位置 {r.get('位置')} がサンプルの出現位置 {sample['position'][1:]} と違います")
     source = "イベント台帳|敵|人物|サンプルMAP"
     items = [
-        ("G-play-script", "name-name 入口md", "play/script.md", source, render_script(records)),
-        ("G-play-data", "name-name 共通定義md", "play/data.md", source, render_data(records, sample)),
+        ("G-play-script", "name-name 入口md", "play/ja/script.md", source, render_script(records)),
+        ("G-play-data", "name-name 共通定義md", "play/ja/data.md", source, render_data(records, sample)),
         ("G-play-readme", "play/ の説明", "play/README.md", source, render_readme(records, sample)),
     ]
     for ident in FIELD_EVENTS:
-        items.append((f"G-play-event-{ident}", "name-name 場面md", f"play/events/{ident}.md", f"イベント台帳:{ident}", render_event(records[ident], records, sample)))
-    items.append((f"G-play-event-{SAMPLE_SCENE}", "name-name 場面md", f"play/events/{SAMPLE_SCENE}.md", "サンプルMAP|素材|戦闘背景", render_sample_field(sample)))
+        items.append((f"G-play-event-{ident}", "name-name 場面md", f"play/ja/events/{ident}.md", f"イベント台帳:{ident}", render_event(records[ident], records, sample)))
+    items.append((f"G-play-event-{SAMPLE_SCENE}", "name-name 場面md", f"play/ja/events/{SAMPLE_SCENE}.md", "サンプルMAP|素材|戦闘背景", render_sample_field(sample)))
     items.append(("G-play-field-emotions", "感情吹き出しの宣言JSON", "assets/field/sit-field-emotions.json", "assets/images/effects/field-emotion", render_emotions()))
     items.append(("G-play-character-forms", "人物の形態の目録JSON", "assets/field/sit-character-forms.json", "assets/images/characters", render_forms()))
     import resume_saves  # 再開点の台帳 → セーブJSON（同じ scripts/ 内）

@@ -109,10 +109,10 @@ class Orphans(FieldMdCase):
 
 class OverwriteGuard(FieldMdCase):
     def test_md_without_marker_is_refused(self):
-        (self.tmp / "play/data.md").write_text("手書きのメモ\n", encoding="utf-8")
+        (self.tmp / "play/ja/data.md").write_text("手書きのメモ\n", encoding="utf-8")
         with self.assertRaises(SystemExit) as cm:
             field_md.preflight(field_md.outputs())
-        self.assertIn("play/data.md", str(cm.exception))
+        self.assertIn("play/ja/data.md", str(cm.exception))
 
     def test_forms_json_without_generated_key_is_refused(self):
         field_md.FORMS.write_text(json.dumps({"characters": {}}), encoding="utf-8")
@@ -197,7 +197,7 @@ class InputValidation(FieldMdCase):
 
     def test_empty_trigger_has_no_trigger_line(self):
         self.edit_event("play_cancelled_promise", '"発火条件": "場面開始・1回"', '"発火条件": ""')
-        self.assertNotIn("[トリガー", self.out("play/events/play_cancelled_promise.md"))
+        self.assertNotIn("[トリガー", self.out("play/ja/events/play_cancelled_promise.md"))
 
     def test_background_without_mask(self):
         self.edit_event("play_cancelled_promise", '"歩行マスク": "fields/masks/TRM-03-exterior-mask.webp"', '"歩行マスク": ""')
@@ -207,13 +207,13 @@ class InputValidation(FieldMdCase):
 
     def test_empty_battle_background_is_not_emitted(self):
         self.edit_event("opening_battle", '"戦闘背景": "fields/play/bg011.webp"', '"戦闘背景": ""')
-        self.assertNotIn("戦闘背景=", self.out("play/events/opening_battle.md"))
+        self.assertNotIn("戦闘背景=", self.out("play/ja/events/opening_battle.md"))
 
     def test_battle_background_is_emitted_on_field_map_line(self):
         # BG011 は暫定採用済みで、台帳の opening_battle に配信用複製が入っている
         self.assertIn(
             "マスク=fields/masks/TRM-02-mask.webp 戦闘背景=fields/play/bg011.webp]",
-            self.out("play/events/opening_battle.md"),
+            self.out("play/ja/events/opening_battle.md"),
         )
 
     def test_battle_background_with_space_or_bracket(self):
@@ -232,45 +232,45 @@ class InputValidation(FieldMdCase):
 
 class Notation(FieldMdCase):
     def test_e001(self):
-        text = self.out("play/events/opening_battle.md")
+        text = self.out("play/ja/events/opening_battle.md")
         self.assertIn("[トリガー auto scene=opening_battle once=true]", text)
         self.assertIn("中断時: 次=evacuation_after_play", text)
         self.assertIn("[プレイヤー @700,480]", text)
 
     def test_e002_scene_move_just_before_closing(self):
-        lines = self.out("play/events/evacuation_after_play.md").rstrip("\n").split("\n")
+        lines = self.out("play/ja/events/evacuation_after_play.md").rstrip("\n").split("\n")
         self.assertEqual(lines[-2:], ["[場面移動: play_cancelled_promise @1330,480]", "[/イベント]"])
         self.assertNotIn("[トリガー", "\n".join(lines))  # 背景を持たない（E001 の結果から呼ぶ）
 
     def test_e003(self):
-        text = self.out("play/events/play_cancelled_promise.md")
+        text = self.out("play/ja/events/play_cancelled_promise.md")
         self.assertIn("[トリガー auto scene=play_cancelled_promise once=true]", text)
         self.assertIn("[プレイヤー @1330,480]", text)
 
     def test_script_entry(self):
-        self.assertIn("[フィールド: opening_battle @700,480]", self.out("play/script.md"))
+        self.assertIn("[フィールド: opening_battle @700,480]", self.out("play/ja/script.md"))
 
     def test_command_label_is_magic_not_incantation(self):
         # 戦闘コマンドは わざ・まほう・どうぐ・にげる（docs/systems.md）。name-name の既定「じゅもん」を上書きする
-        self.assertIn("battle_command_labels: spell=まほう\n", self.out("play/script.md"))
+        self.assertIn("battle_command_labels: spell=まほう\n", self.out("play/ja/script.md"))
 
     def test_command_layout_is_cross(self):
         # 十字（上=わざ・左=まほう・右=どうぐ・下=にげる）。battle_commands の並びが位置になる（name-name controls.md #204/#873）。kako-jun 2026-11-14 #276
-        text = self.out("play/script.md")
+        text = self.out("play/ja/script.md")
         self.assertIn("battle_commands: skill, spell, item, escape\n", text)
         self.assertIn("battle_command_layout: cross\n", text)
 
     def test_transition_is_ff_mosaic_and_motion_is_snappy(self):
         # 決定 DEMO.ff-look-snappy-ff-mosaic（kako-jun 2026-11-14 #276）。ff（暗転のみ）ではなく ff-mosaic
-        text = self.out("play/script.md")
+        text = self.out("play/ja/script.md")
         self.assertIn("battle_transition: ff-mosaic\n", text)
         self.assertNotIn("battle_transition: ff\n", text)
         self.assertIn("battle_motion: snappy\n", text)
 
     def test_enemy_grid_and_sizes(self):
         # 決定 DEMO.ff-look-enemy-grid（kako-jun 2026-11-14「たす」）。サイズは台帳 敵サイズ.yaml が正本（SIT.enemy-size-classes）
-        self.assertIn("battle_enemy_grid: 6x2\n", self.out("play/script.md"))
-        data = self.out("play/data.md")
+        self.assertIn("battle_enemy_grid: 6x2\n", self.out("play/ja/script.md"))
+        data = self.out("play/ja/data.md")
         for mid in ("M101", "M104", "M148"):
             block = data.split(f"[モンスター {mid}]")[1].split("[/モンスター]")[0]
             self.assertIn("サイズ: 2x1\n", block)
@@ -294,14 +294,14 @@ class Notation(FieldMdCase):
 
     def test_m001_is_2x2_at_c1_and_overlap(self):
         # 決定 DEMO.ff-look-m001-size（kako-jun 2026-11-14）。台帳 opening_battle.yaml の脚本が正本。他の敵のサイズは変えない
-        self.assertIn("battle_enemy_window_overlap: 0.5\n", self.out("play/script.md"))
-        self.assertIn("敵: M001@C1\n", self.out("play/events/opening_battle.md"))
-        block = self.out("play/data.md").split("[モンスター M001]")[1].split("[/モンスター]")[0]
+        self.assertIn("battle_enemy_window_overlap: 0.5\n", self.out("play/ja/script.md"))
+        self.assertIn("敵: M001@C1\n", self.out("play/ja/events/opening_battle.md"))
+        block = self.out("play/ja/data.md").split("[モンスター M001]")[1].split("[/モンスター]")[0]
         self.assertIn("サイズ: 2x2\n", block)
 
     def test_m001_large_layout_keys(self):
         # 決定 DEMO.ff-look-m001-large-layout（kako-jun 2026-11-14）。overlap_bottom は DEMO.ff-look-dialog-and-menu-keys で 0.25
-        script = self.out("play/script.md")
+        script = self.out("play/ja/script.md")
         for line in ("battle_enemy_grid_align: center\n", "battle_enemy_grid_extent: wide\n", "battle_party_layout: tall\n"):
             self.assertIn(line, script)
         self.assertIn("battle_enemy_window_overlap_bottom: 0.25\n", script)
@@ -309,27 +309,27 @@ class Notation(FieldMdCase):
 
     def test_dialog_and_menu_keys(self):
         # 決定 DEMO.ff-look-dialog-and-menu-keys（kako-jun 2026-11-15, #292）。会話窓の高さは既定（0.28）で足りるので書かない
-        script = self.out("play/script.md")
+        script = self.out("play/ja/script.md")
         for line in ("dialog_font_size: battle\n", "dialog_name_style: plate\n", "field_menu_use_message: off\n", "battle_text_overflow: scroll\n"):
             self.assertIn(line, script)
         self.assertNotIn("dialog_window_height", script)
 
     def test_atb_switch_weak_trace_keys(self):
         # 決定 DEMO.ff-look-atb-switch-weak-trace（kako-jun, #296）。weak の絵は4人とも採用済み（素材 A-1366〜A-1369・決定 DEMO.weak-pose-images、#298）。絵の無いキャラは通常の待機のまま
-        script = self.out("play/script.md")
+        script = self.out("play/ja/script.md")
         for line in ("battle_atb_switch: on\n", "battle_weak_threshold: 0.25\n", "trace: on\n", "battle_atb: on\n"):
             self.assertIn(line, script)
 
     def test_base_back_edge_menu_exp_status_layout_keys(self):
         # 決定 DEMO.ff-look-base-back-edge-menu-exp-status-layout（kako-jun, #308）。statusByParty（固有素質など）は決定待ちなので渡さない
-        script = self.out("play/script.md")
+        script = self.out("play/ja/script.md")
         for line in ("sprite_style_base_back_edge: thin\n", "field_menu_exp: on\n", "field_menu_status_layout: ff\n", "sprite_style: acrylic\n"):
             self.assertIn(line, script)
         self.assertNotIn("statusByParty", script)
 
     def test_battle_target_cursor_key(self):
         # 決定 DEMO.ff-look-battle-target-cursor（kako-jun, #311）
-        script = self.out("play/script.md")
+        script = self.out("play/ja/script.md")
         self.assertIn("battle_target_cursor: ff\n", script)
         self.assertIn("battle_enemy_list: window\n", script)
 
@@ -341,7 +341,7 @@ class Notation(FieldMdCase):
 
     def test_every_event_md_is_hidden_with_marker(self):
         for ident in EVENT_IDS:
-            text = self.out(f"play/events/{ident}.md")
+            text = self.out(f"play/ja/events/{ident}.md")
             self.assertIn("hidden: true", text)
             self.assertIn(field_md.MARKER, text)
 
@@ -415,9 +415,9 @@ class StillBlocked(FieldMdCase):
 
     def test_outputs_carry_provisional_notes(self):
         for ident in EVENT_IDS:
-            self.assertIn(" 暫定: ", self.out(f"play/events/{ident}.md"), ident)
-        self.assertIn("暫定", self.out("play/script.md"))
-        self.assertIn("暫定", self.out("play/data.md"))
+            self.assertIn(" 暫定: ", self.out(f"play/ja/events/{ident}.md"), ident)
+        self.assertIn("暫定", self.out("play/ja/script.md"))
+        self.assertIn("暫定", self.out("play/ja/data.md"))
         self.assertIn("blocked のまま", self.out("play/README.md"))
 
 
@@ -425,7 +425,7 @@ class SampleField(FieldMdCase):
     """全部入りサンプルの歩ける場面 sample_field（#276 / #250）。サンプル専用・暫定。"""
 
     def scene(self):
-        return self.out("play/events/sample_field.md")
+        return self.out("play/ja/events/sample_field.md")
 
     def test_scene_output_and_provisional_head(self):
         text = self.scene()
@@ -463,7 +463,7 @@ class SampleField(FieldMdCase):
     def test_closed_references(self):
         import re
 
-        data = self.out("play/data.md")
+        data = self.out("play/ja/data.md")
         groups = re.search(r"^\[エンカウント群: ([^\]]+)\]$", self.scene(), re.M)[1]
         defined = set(re.findall(r"^\[モンスター (\S+)\]$", data, re.M))
         enemies = {r["敵ID"] for r in yaml.safe_load((self.tmp / "docs/ledger/敵.yaml").read_text(encoding="utf-8"))}
@@ -474,13 +474,13 @@ class SampleField(FieldMdCase):
         for rel in re.findall(r"(?:背景|マスク|戦闘背景)=(\S+?)[\] ]", self.scene()):
             self.assertTrue((self.tmp / "assets/images" / rel).is_file(), rel)
         # 場面移動の行き先と再開点の場面ID は実在する
-        self.assertIn("[場面移動: sample_field @", self.out("play/events/play_cancelled_promise.md"))
+        self.assertIn("[場面移動: sample_field @", self.out("play/ja/events/play_cancelled_promise.md"))
         save = json.loads(self.out("play/saves/sample_field_walk.save.json"))
         self.assertEqual(save["rpg"]["field"]["sceneId"], "sample_field")
         self.assertNotIn("battle", save["rpg"])
 
     def test_sample_enemy_values_are_provisional_and_distinct_from_m001(self):
-        data = self.out("play/data.md")
+        data = self.out("play/ja/data.md")
         self.assertIn("サンプル専用・暫定", data.split("-->")[0])
         for mid, stats in field_md.SAMPLE_ENEMY_STATS.items():
             self.assertLess(stats[0], field_md.PROVISIONAL_HP["monster"])  # 9999 とは別の仮値
@@ -488,11 +488,11 @@ class SampleField(FieldMdCase):
 
     def test_e001_to_e003_unchanged_apart_from_sample_move(self):
         # 回帰: E001・E002 は台帳どおり（サンプル移動を足さない）。E003 は末尾に sample_field への移動が1行増えるだけ
-        e1, e2 = self.out("play/events/opening_battle.md"), self.out("play/events/evacuation_after_play.md")
+        e1, e2 = self.out("play/ja/events/opening_battle.md"), self.out("play/ja/events/evacuation_after_play.md")
         self.assertNotIn("sample_field", e1)
         self.assertEqual(e2.count("[場面移動:"), 1)
         self.assertIn("[場面移動: play_cancelled_promise @1330,480]", e2)
-        e3 = self.out("play/events/play_cancelled_promise.md")
+        e3 = self.out("play/ja/events/play_cancelled_promise.md")
         self.assertEqual(e3.count("[場面移動:"), 1)
         self.assertTrue(e3.rstrip().endswith("[場面移動: sample_field @836,650]\n[/イベント]"))
         record = yaml.safe_load(self.event_path("play_cancelled_promise").read_text(encoding="utf-8"))
@@ -500,7 +500,7 @@ class SampleField(FieldMdCase):
 
     def test_freshness_orphan_overwrite(self):
         self.run_check()
-        path = self.tmp / "play/events/sample_field.md"
+        path = self.tmp / "play/ja/events/sample_field.md"
         original = path.read_text(encoding="utf-8")
         path.write_text(original + "x", encoding="utf-8")
         with self.assertRaises(SystemExit) as cm:
@@ -511,7 +511,7 @@ class SampleField(FieldMdCase):
             field_md.preflight(field_md.outputs())
         self.assertIn("sample_field.md", str(cm.exception))
         path.write_text(original, encoding="utf-8")
-        orphan = self.tmp / "play/events/sample_field_old.md"
+        orphan = self.tmp / "play/ja/events/sample_field_old.md"
         orphan.write_text("x", encoding="utf-8")
         with self.assertRaises(SystemExit):
             field_md.preflight(field_md.outputs())
