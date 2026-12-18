@@ -349,7 +349,7 @@ class Notation(FieldMdCase):
 class SampleLevelUp(FieldMdCase):
     def test_party_has_exp_table_and_growth(self):
         # 味方4人とも経験値表・成長を持ち、敵 EXP(12 前後)を4人等分(端数切り捨て)して数戦で Lv2 に届く
-        text = (field_md.OUT / "data.md").read_text(encoding="utf-8")
+        text = (field_md.OUT / "ja/data.md").read_text(encoding="utf-8")
         blocks = re.findall(r"\[パーティ (C\d+)\]\n(.*?)\[/パーティ\]", text, re.S)
         self.assertEqual([b[0] for b in blocks], list(field_md.PARTY))
         table = ", ".join(map(str, field_md.SAMPLE_EXP_TABLE))
