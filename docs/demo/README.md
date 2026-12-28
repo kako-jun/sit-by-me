@@ -32,6 +32,7 @@ kako-jun に見せる「最初に遊べる範囲」の全部入りサンプル�
 - 承認済み: 背景の画像と戦闘背景（旧版の歩行マスクも）。承認待ち（暫定）: 2026-11-15 に差し替えた歩行マスク（A-1363）と前面レイヤー（A-1365）。いずれも [素材.yaml](../ledger/素材.yaml) に登録済み。[sample-field](../production/sample-field/SMP-01-plan.json) のモックが設計の元。
 - 歩ける場面 `sample_field`（歩行マスク・戦闘背景 BG013・サンプル専用のエンカウント）と再開点 `sample_field_walk` は field_md.py が play/ に生成する（サンプル専用・暫定。敵は M101・M104・M148 の仮の数値で、数値の正本は [#237](https://github.com/kako-jun/sit-by-me/issues/237)）。マップ端の切り替えは作らない。
 - 買い物場所: `sample_field` の奥の光の柱の足元へ歩いて入ると店が開く（決定 `DEMO.sample-shop-in-sample-field`。位置は [サンプルMAP.yaml](../ledger/サンプルMAP.yaml)、並ぶ品と値段は [アイテム.yaml](../ledger/アイテム.yaml)。値段は暫定）。
+- 召喚獣と魔石: 持ち主は決定 `SIT.magicite-story-holders`。デモで最初から装備させるのは実装側の仮置き。**刀を持った既存のブラウザのセーブを続きから遊ぶと C001・C002 には魔石が付かない**（エンジンは、セーブに装備のある人物には初期装備を入れない）ので、始めから、または `?save=<再開点ID>`（[play/README.md](../../play/README.md)）で始める。装備中の魔石の属性は、召喚のほか通常の攻撃の属性と耐性にも効く（エンジンの仕様は name-name の「魔石」）。
 
 ## 見せ方（確認の仕方）
 

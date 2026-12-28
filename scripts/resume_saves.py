@@ -5,7 +5,8 @@
 field_md.py の出力一覧に含まれ、build_ledger.py の build / check で登録・検査される。
 セーブの形式の正本は name-name の frontend/src/game/rpgSave.ts（RpgSaveState）。
 中身は実在するものだけ: 味方は台帳 人物.yaml の C001〜C004、敵は 敵.yaml の ID、所持品は アイテム.yaml の ID、刀は 刀配分案.yaml の採用の刀。
-魔石は台帳 魔石.yaml の持ち主がパーティに居れば装備する（再開点には書かない。決定 SIT.magicite-story-holders）。
+魔石の持ち主は決定 SIT.magicite-story-holders（台帳 魔石.yaml）。
+デモで最初から装備させるのは実装側の仮置き（決定ではない）: 持ち主がパーティに居ればセーブで装備する（再開点には書かない）。
 所持品は再開点の「所持品」列（`ID=個数` を ; で区切る。空欄・列なしは何も持たない）。
 刀は「刀」列（`人物ID=刀候補ID` を ; で区切る。持って装備する。空欄・列なしは刀なし）。所持金は「所持金」列（空欄・列なしは 0）。
 """

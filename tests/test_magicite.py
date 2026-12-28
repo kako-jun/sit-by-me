@@ -76,6 +76,25 @@ class LedgerErrors(unittest.TestCase):
     def test_image_must_be_the_adopted_one_of_that_beast(self):
         self.assert_fails("画像状態", 戦闘の絵="assets/images/summons/S004.webp")
 
+    def test_unknown_person_or_beast_fails(self):
+        self.assert_fails("台帳にありません", 人物ID="C999")
+        self.assert_fails("台帳にありません", 召喚獣ID="S999")
+
+    def test_missing_image_file_fails(self):
+        table = field_md._table
+        stones = [dict(r) for r in table("魔石")]
+        missing = "assets/images/summons/no-such.webp"
+        stones[1]["戦闘の絵"] = missing
+        beasts = [dict(r) for r in table("召喚獣")]
+        for beast in beasts:
+            if beast["召喚獣ID"] == stones[1]["召喚獣ID"]:
+                beast["画像状態"] += f" `{missing}`"
+        changed = {"魔石": stones, "召喚獣": beasts}
+        with mock.patch.object(field_md, "_table", lambda name: changed.get(name) or table(name)):
+            with self.assertRaises(SystemExit) as cm:
+                field_md.magicites()
+        self.assertIn("実在しません", str(cm.exception))
+
     def test_effect_element_must_match_the_beast(self):
         self.assert_fails("属性", 効果="damage 200..240 type=fire")
 
