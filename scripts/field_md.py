@@ -94,7 +94,7 @@ SAMPLE_NOTE = "サンプル専用・暫定"
 # 率・群・敵の数値はすべて暫定（数値の正本は台帳に無く #237 で案を詰める）。戦闘が数ターンで終わる程度の仮値（敵ごとの HP・AGI は下の SAMPLE_ENEMY_STATS の注記）。
 #   率 1/8: 歩き始めて数歩〜十数歩で遭遇する程度の、デモで確かめやすい値（DQ4 式の分母。name-name の docs/spec/markdown-v0.1.md「エンカウント」）。
 #   敵は台帳 敵.yaml の実在の敵で、採用済み画像（assets/images/enemies/<ID>.webp）があるものだけ。
-#   ドロップは付けない: 敵戦利品.yaml は全敵「未定」で、アイテム台帳に実在する落とし物が無いため（架空を作らない）。
+#   ドロップは付けない: 敵戦利品.yaml は全敵「未定」で、どの敵が何を落とすかは台帳に無いため（架空を作らない）。
 SAMPLE_ENCOUNTER_RATE = "1/8"
 SAMPLE_ENCOUNTER_GROUPS = ("M101", "M104", "M148", "M104+M148")
 # (HP, ATK, DEF, AGI, EXP, GOLD)。M001 の 9999 とは別の仮値。GOLD は name-name のキー名で、通貨は円（decisions.md 183 行）。
@@ -394,6 +394,8 @@ def render_data(records, sample=None):
             "[/モンスター]",
             "",
         ]
+    for item in _table("アイテム"):
+        lines += [f"[アイテム {item['アイテムID']}]", f"名前: {item['名称']}", f"種別: {item['種別']}", f"効果: {item['効果']}", "[/アイテム]", ""]
     magic = {r["魔法ID"]: r for r in _table("魔法")}
     for sid, (target, effect) in SPELLS.items():
         name = re.sub(r"[*]", "", magic[sid]["魔法名"]).split("（")[0].strip()
@@ -413,7 +415,7 @@ def render_data(records, sample=None):
             "[/パーティ]",
             "",
         ]
-    note = "数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ"
+    note = "数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量は仮値。所持個数は再開点の台帳の仮値）"
     if sample and sample["encounter"]:
         note += f"。{SAMPLE_NOTE}: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2）"
     return f"{head}\n{_head(note)}\n\n" + "\n".join(lines).rstrip() + "\n"
@@ -421,7 +423,7 @@ def render_data(records, sample=None):
 
 def render_readme(records, sample=None):
     rows = ["| 生成ファイル | 正本 |", "|---|---|", "| [script.md](ja/script.md)（入口） | 台帳 docs/ledger/イベント/%s.yaml の出現位置 |" % ENTRY_EVENT,
-            "| [data.md](ja/data.md) | 敵.yaml・人物.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |"]
+            "| [data.md](ja/data.md) | 敵.yaml・人物.yaml・アイテム.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |"]
     for ident in FIELD_EVENTS:
         rows.append(f"| [events/{ident}.md](ja/events/{ident}.md) | [{ident}.yaml](../docs/ledger/イベント/{ident}.yaml) |")
     if sample:
@@ -563,7 +565,7 @@ def outputs():
         r = yaml.safe_load(path.read_text(encoding="utf-8"))
         if str(r.get("場面ID")) == SAMPLE_SCENE and "@" + str(r.get("位置")) != sample["position"]:
             raise SystemExit(f"{path.stem}: 位置 {r.get('位置')} がサンプルの出現位置 {sample['position'][1:]} と違います")
-    source = "イベント台帳|敵|人物|サンプルMAP"
+    source = "イベント台帳|敵|人物|サンプルMAP|アイテム"
     items = [
         ("G-play-script", "name-name 入口md", "play/ja/script.md", source, render_script(records)),
         ("G-play-data", "name-name 共通定義md", "play/ja/data.md", source, render_data(records, sample)),
