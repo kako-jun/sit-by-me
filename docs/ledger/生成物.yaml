@@ -316,7 +316,7 @@
 - "生成物ID": "G-play-event-sample_field"
   "種別": "name-name 場面md"
   "パス": "play/ja/events/sample_field.md"
-  "元の表": "サンプルMAP|素材|戦闘背景"
+  "元の表": "サンプルMAP|素材|戦闘背景|アイテム"
   "入力ハッシュ": "ebc99edff1fe5a04f73d98f586e9387e294b6bb2cff7cdff3dd59c12239378bc"
   "生成日時": "2026-12-28T16:19"
   "再生成コマンド": "uv run python3 scripts/build_ledger.py build"

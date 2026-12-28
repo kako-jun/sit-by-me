@@ -266,7 +266,7 @@ def sample_map(records):
             raise SystemExit(f"サンプルMAP: {entry_from} の背景・マスクが流用元 {source} の登録と違います（出現位置を借りられません）")
     shop = str(row.get("買い物の位置") or "")
     goods = [r["アイテムID"] for r in _table("アイテム") if r.get("価格")]
-    if shop and (not re.fullmatch(r"\d+,\d+", shop) or not goods):
+    if shop and (not re.fullmatch(r"[0-9]+,[0-9]+", shop) or not goods):
         raise SystemExit(f"サンプルMAP: 買い物の位置は x,y の形で、価格のある品がアイテム台帳に必要: {shop!r}")
     if shop and math.dist(*[tuple(map(int, p.lstrip("@").split(","))) for p in (shop, position)]) <= SHOP_RADIUS:
         raise SystemExit(f"サンプルMAP: 買い物の位置が出現位置に近すぎる（入った直後に店が開く）: {shop}")
@@ -665,7 +665,7 @@ def outputs():
     ]
     for ident in FIELD_EVENTS:
         items.append((f"G-play-event-{ident}", "name-name 場面md", f"play/ja/events/{ident}.md", f"イベント台帳:{ident}", render_event(records[ident], records, sample)))
-    items.append((f"G-play-event-{SAMPLE_SCENE}", "name-name 場面md", f"play/ja/events/{SAMPLE_SCENE}.md", "サンプルMAP|素材|戦闘背景", render_sample_field(sample)))
+    items.append((f"G-play-event-{SAMPLE_SCENE}", "name-name 場面md", f"play/ja/events/{SAMPLE_SCENE}.md", "サンプルMAP|素材|戦闘背景|アイテム", render_sample_field(sample)))
     items.append(("G-play-field-emotions", "感情吹き出しの宣言JSON", "assets/field/sit-field-emotions.json", "assets/images/effects/field-emotion", render_emotions()))
     items.append(("G-play-character-forms", "人物の形態の目録JSON", "assets/field/sit-character-forms.json", "assets/images/characters", render_forms()))
     import resume_saves  # 再開点の台帳 → セーブJSON（同じ scripts/ 内）

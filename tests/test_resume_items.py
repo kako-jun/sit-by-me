@@ -118,21 +118,43 @@ class SampleShop(unittest.TestCase):
             with self.subTest(value=value), self.assertRaises(SystemExit):
                 self.sample(買い物の位置=value)
 
+    def test_position_without_any_priced_item_fails(self):
+        table = field_md._table
+        unpriced = [{**r, "価格": ""} for r in table("アイテム")]
+        with mock.patch.object(field_md, "_table", lambda name: unpriced if name == "アイテム" else table(name)):
+            with self.assertRaises(SystemExit):
+                field_md.sample_map({i: field_md._load(field_md.EVENTS / f"{i}.yaml") for i in field_md.FIELD_EVENTS})
+
+    def test_position_must_be_farther_than_the_radius_from_the_spawn(self):
+        x, y = map(int, self.sample()["position"].lstrip("@").split(","))
+        with self.assertRaises(SystemExit):
+            self.sample(買い物の位置=f"{x},{y - 48}")
+        self.assertEqual(self.sample(買い物の位置=f"{x},{y - 49}")["shop"], f"{x},{y - 49}")
+
     def test_price_must_be_a_positive_integer(self):
         for value in ("0", "-1", "100円", "1.5"):
             with self.subTest(value=value), self.assertRaises(SystemExit):
                 field_md._price({"アイテムID": "x", "価格": value})
 
-    def test_shop_is_reachable_by_walking_straight_up_from_the_spawn(self):
+    def test_several_points_in_the_shop_circle_are_reachable_from_the_spawn(self):
         sample = self.sample()
         x, y = map(int, sample["shop"].split(","))
-        sx, sy = map(int, sample["position"].lstrip("@").split(","))
-        self.assertEqual(x, sx)
-        mask = Image.open(ROOT / "assets/images" / sample["mask"]).convert("L")
+        spawn = tuple(map(int, sample["position"].lstrip("@").split(",")))
         with Image.open(ROOT / "assets/images" / sample["background"]) as background:
             width, height = background.size
-        for py in range(y, sy + 1):
-            self.assertGreaterEqual(mask.getpixel((x * mask.width // width, py * mask.height // height)), 128, py)
+        with Image.open(ROOT / "assets/images" / sample["mask"]) as image:
+            mask = image.convert("L").resize((width, height), Image.NEAREST)
+        pixels = mask.load()
+        seen, queue = {spawn}, [spawn]
+        while queue:  # 2px 刻みの塗りつぶし（歩けるのは白）
+            cx, cy = queue.pop()
+            for nx, ny in ((cx + 2, cy), (cx - 2, cy), (cx, cy + 2), (cx, cy - 2)):
+                if 0 <= nx < width and 0 <= ny < height and (nx, ny) not in seen and pixels[nx, ny] >= 128:
+                    seen.add((nx, ny))
+                    queue.append((nx, ny))
+        for point in ((x, y), (x, y + 46), (x - 24, y + 24), (x + 24, y + 24), (x - 40, y), (x + 40, y)):
+            with self.subTest(point=point):
+                self.assertIn(point, seen)
 
 
 if __name__ == "__main__":
