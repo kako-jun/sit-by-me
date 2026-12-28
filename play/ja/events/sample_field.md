@@ -11,3 +11,8 @@ hidden: true
 [エンカウント率: 1/8]
 [エンカウント群: M101, M104, M148, M104+M148]
 [プレイヤー @836,650]
+[トリガー @836,220 半径=48 scene=sample_field_shop]
+
+[イベント sample_field_shop]
+[買い物: sit_heal_hp_single]
+[/イベント]
