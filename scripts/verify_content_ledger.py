@@ -14,7 +14,7 @@ from content_ledger import ROOT, MANIFEST, manifest_payload, rows, shape_vocabul
 EXPECTED = {
     "敵": 86, "召喚獣": 8, "敵サイズ": 63, "ダンジョン": 12,
     "敵配置": 70, "兼六園再登場": 44, "ボスギミック": 28,
-    "戦闘パターン案": 21, "敵戦利品": 6, "BGMスロット": 26,
+    "戦闘パターン案": 21, "敵戦利品": 9, "BGMスロット": 26,
     "BGM回想編曲": 4, "BGM旧スロット対応": 54, "BGM録音": 64,
     "BGMフレーズ": 15, "人物": 4, "人物形態": 30,
     "素材移行": 712, "素材移行設定": 8, "刀候補": 31,
@@ -89,7 +89,9 @@ def check() -> None:
             assert row["刀候補ID"] in blade, row
             if name == "刀能力配分案":
                 assert not row["能力候補ID"] or row["能力候補ID"] in ability, row
-                if not row["能力候補ID"]:
+                if row["特技ID"]:
+                    assert row["状態"] == "採用" and row["特技ID"] in {r["特技ID"] for r in rows("特技")}, row
+                elif not row["能力候補ID"]:
                     assert "案" in row["状態"] and (re.search(r"A\d{2}", row["型"]) or "候補" in row["型"]), row
     for row in data["ジョブ候補"]:
         assert not row["人物ID"] or row["人物ID"] in person, row

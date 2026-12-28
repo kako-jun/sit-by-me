@@ -32,7 +32,7 @@ class FieldMdCase(unittest.TestCase):
         (ledger / "イベント").mkdir(parents=True)
         for ident in EVENT_IDS:
             shutil.copy(REAL / "docs/ledger/イベント" / f"{ident}.yaml", ledger / "イベント")
-        for name in ("敵", "敵サイズ", "人物", "魔法", "アイテム", "サンプルMAP", "素材", "戦闘背景"):
+        for name in ("敵", "敵サイズ", "人物", "魔法", "アイテム", "特技", "刀配分案", "刀能力配分案", "刀候補", "敵戦利品", "サンプルMAP", "素材", "戦闘背景"):
             shutil.copy(REAL / "docs/ledger" / f"{name}.yaml", ledger)
         shutil.copytree(REAL / "docs/ledger/再開点", ledger / "再開点")
         shutil.copytree(REAL / "play", self.tmp / "play")
@@ -51,6 +51,10 @@ class FieldMdCase(unittest.TestCase):
             path = self.tmp / "assets/images" / rel
             path.parent.mkdir(parents=True, exist_ok=True)
             path.touch()
+        blades = self.tmp / "assets/images/weapons/app-store"
+        blades.mkdir(parents=True)
+        for f in (REAL / "assets/images/weapons/app-store").glob("*.webp"):
+            (blades / f.name).touch()
         # 感情吹き出しの宣言は素材の実在だけを見るので、空ファイルで足りる
         emo = self.tmp / "assets/images/effects/field-emotion"
         emo.mkdir(parents=True)
@@ -333,11 +337,12 @@ class Notation(FieldMdCase):
         self.assertIn("battle_target_cursor: ff\n", script)
         self.assertIn("battle_enemy_list: window\n", script)
 
-    def test_readme_save_key_is_project_scoped(self):
-        # /play/sit-by-me は name-name-save-<docKey=プロジェクト名>-<slot> を読む（field.html だけ field）
+    def test_readme_links_every_resume_point_by_save_query(self):
+        # /play/sit-by-me?save=<再開点ID> を開くだけで始まる（name-name #1265）。コンソール操作の手順は載せない
         readme = self.out("play/README.md")
-        self.assertIn("name-name-save-sit-by-me-0", readme)
-        self.assertNotIn("name-name-save-field-", readme)
+        for ident, _ in field_md.resume_rows():
+            self.assertIn(f"({field_md.PLAY_URL}?save={ident})", readme)
+        self.assertNotIn("localStorage.setItem", readme)
 
     def test_every_event_md_is_hidden_with_marker(self):
         for ident in EVENT_IDS:
@@ -632,7 +637,7 @@ class ResumeSaves(FieldMdCase):
 
         rpg = json.loads(self.out("play/saves/opening_battle_fight.save.json"))["rpg"]
         self.assertEqual(rpg["version"], 1)
-        self.assertEqual(rpg["equipment"], {})
+        self.assertEqual(rpg["equipment"], {"C001": ["WREF-009"], "C002": ["WREF-021"]})
         self.assertEqual([p["id"] for p in rpg["party"]], ["C001", "C002", "C003", "C004"])
         self.assertEqual(rpg["battle"]["enemies"][0]["id"], "M001")
         # 劇戦闘の脚本（name-name #1233）: id は場面の [戦闘 id]。ゲージが最初のコマンド待ちなので経過ターン 0

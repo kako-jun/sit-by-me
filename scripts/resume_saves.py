@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""再開点の台帳（docs/ledger/再開点/*.yaml）から、name-name の `?resume=` で読むセーブ JSON を生成する（#250）。
+"""再開点の台帳（docs/ledger/再開点/*.yaml）から、name-name の `?save=<再開点ID>`（または `?resume=`）で読むセーブ JSON を生成する（#250）。
 
 正本は台帳。play/saves/*.save.json は派生物で、手で編集しない。決定的（時刻・環境に依らない）。
 field_md.py の出力一覧に含まれ、build_ledger.py の build / check で登録・検査される。
 セーブの形式の正本は name-name の frontend/src/game/rpgSave.ts（RpgSaveState）。
-中身は実在するものだけ: 味方は台帳 人物.yaml の C001〜C004、敵は 敵.yaml の ID、所持品は アイテム.yaml の ID。装備は空。
+中身は実在するものだけ: 味方は台帳 人物.yaml の C001〜C004、敵は 敵.yaml の ID、所持品は アイテム.yaml の ID、刀は 刀配分案.yaml の採用の刀。
 所持品は再開点の「所持品」列（`ID=個数` を ; で区切る。空欄・列なしは何も持たない）。
+刀は「刀」列（`人物ID=刀候補ID` を ; で区切る。持って装備する。空欄・列なしは刀なし）。所持金は「所持金」列（空欄・列なしは 0）。
 """
 import json
 import re
@@ -47,7 +48,32 @@ def _inventory(record, items):
     return inventory
 
 
-def save_of(record, people, enemies, scenes, items):
+def _blades(record, party, blades):
+    """「刀」列（`人物ID=刀候補ID;…`）→ {人物ID: 刀候補ID}。パーティ外・持ち主違い・重複は FAIL。"""
+    ident = record["再開点ID"]
+    held = {}
+    for part in str(record.get("刀") or "").split(";"):
+        if not part.strip():
+            continue
+        owner, _, blade = part.strip().partition("=")
+        if owner not in party:
+            raise SystemExit(f"{ident}: 刀 の人物 {owner} がパーティに居ません")
+        if blades.get(blade) != owner:
+            raise SystemExit(f"{ident}: 刀 {blade} は {owner} の採用の刀ではありません")
+        if owner in held:
+            raise SystemExit(f"{ident}: 刀 の人物 {owner} が重複しています")
+        held[owner] = blade
+    return held
+
+
+def _gold(record):
+    text = str(record.get("所持金") or "")
+    if text and not re.fullmatch(r"0|[1-9][0-9]*", text):
+        raise SystemExit(f"{record['再開点ID']}: 所持金 は 0 以上の整数: {text!r}")
+    return int(text) if text else PROVISIONAL["gold"]
+
+
+def save_of(record, people, enemies, scenes, items, blades):
     """再開点 1 件 → SaveSlotData（dict）。台帳に無い人物・敵・場面は FAIL。"""
     ident = record["再開点ID"]
     if str(record["場面ID"]) not in scenes:
@@ -79,14 +105,18 @@ def save_of(record, people, enemies, scenes, items):
         raise SystemExit(f"{ident}: 再開直後 は {FIRE_AUTO!r} か空欄だけ: {fire!r}")
     if fire and mons:
         raise SystemExit(f"{ident}: 戦闘中のセーブには 再開直後 を付けない")
+    held = _blades(record, party, blades)
     rpg = {
         "version": 1,
         "party": [{"id": c, "hp": PROVISIONAL["party_hp"], "mp": 0} for c in party],
         "items": _inventory(record, items),
-        "equipment": {},
-        "gold": PROVISIONAL["gold"],
+        "equipment": {owner: [blade] for owner, blade in held.items()},
+        "gold": _gold(record),
         "field": {"sceneId": str(record["場面ID"]), "x": int(m[1]), "y": int(m[2]), "facing": record["向き"]},
     }
+    if held:
+        # name-name の gearShop のあるゲームは、gear に無い店の刀を未購入として外す
+        rpg["gear"] = {"owned": {o: [b] for o, b in held.items()}, "blade": held}
     if fire:
         rpg["field"]["fireAuto"] = True
     if mons:
@@ -110,12 +140,13 @@ def outputs(scenes):
     people = {r["人物ID"] for r in yaml.safe_load((ROOT / "docs/ledger/人物.yaml").read_text(encoding="utf-8"))}
     enemies = {r["敵ID"] for r in yaml.safe_load((ROOT / "docs/ledger/敵.yaml").read_text(encoding="utf-8"))}
     goods = {r["アイテムID"] for r in yaml.safe_load((ROOT / "docs/ledger/アイテム.yaml").read_text(encoding="utf-8"))}
+    blades = {r["刀候補ID"]: r["人物ID"] for r in yaml.safe_load((ROOT / "docs/ledger/刀配分案.yaml").read_text(encoding="utf-8")) if r["状態"] == "採用"}
     items = []
     for path in sorted(DIR.glob("*.yaml")):
         rec = _load(path)
         import field_md  # 同じ scripts/ 内。_provenance の付け方は field_md が正本
 
-        text = field_md.with_provenance(save_of(rec, people, enemies, scenes, goods))
+        text = field_md.with_provenance(save_of(rec, people, enemies, scenes, goods, blades))
         items.append((f"G-play-save-{path.stem}", "name-name 再開用セーブJSON", f"play/saves/{path.stem}.save.json",
-                      f"再開点:{path.stem}|人物|敵|アイテム", text.encode("utf-8")))
+                      f"再開点:{path.stem}|人物|敵|アイテム|刀配分案", text.encode("utf-8")))
     return items

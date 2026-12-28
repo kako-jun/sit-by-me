@@ -8,7 +8,7 @@ name-name の worker が `scriptsDirs.ja=play/ja` として `play/ja/` 直下と
 | 生成ファイル | 正本 |
 |---|---|
 | [script.md](ja/script.md)（入口） | 台帳 docs/ledger/イベント/opening_battle.yaml の出現位置 |
-| [data.md](ja/data.md) | 敵.yaml・人物.yaml・アイテム.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |
+| [data.md](ja/data.md) | 敵.yaml・人物.yaml・アイテム.yaml・特技.yaml・刀配分案.yaml・敵戦利品.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |
 | [events/opening_battle.md](ja/events/opening_battle.md) | [opening_battle.yaml](../docs/ledger/イベント/opening_battle.yaml) |
 | [events/evacuation_after_play.md](ja/events/evacuation_after_play.md) | [evacuation_after_play.yaml](../docs/ledger/イベント/evacuation_after_play.yaml) |
 | [events/play_cancelled_promise.md](ja/events/play_cancelled_promise.md) | [play_cancelled_promise.yaml](../docs/ledger/イベント/play_cancelled_promise.yaml) |
@@ -16,22 +16,19 @@ name-name の worker が `scriptsDirs.ja=play/ja` として `play/ja/` 直下と
 
 ## 途中の場面から始める（デモ・確認の手順）
 
-オープニングを毎回通らない。**再開点を選んで `?resume=` で開く**（セーブ JSON は台帳 `docs/ledger/再開点/` から生成）。
+オープニングを毎回通らない。**下の URL を開くだけで、その再開点から始まる**（`/play/sit-by-me?save=<再開点ID>`。name-name Issue #1265）。
+公開ブランチ（main）の `play/saves/`（台帳 `docs/ledger/再開点/` から生成）を読む。端末のセーブ（localStorage）は読み書きしない。
 
-1. `play/saves/<再開点ID>.save.json`（下の一覧）を選ぶ。
-2. /play を開くのと同じオリジンのコンソールで `localStorage.setItem('name-name-save-sit-by-me-0', <その JSON の中身>)`。
-3. `/play/sit-by-me?resume=0` を開く。
+| 再開点（開く URL） | 内容 | セーブ JSON |
+|---|---|---|
+| [opening_battle_fight](https://name-name.llll-ll.com/play/sit-by-me?save=opening_battle_fight) | お遊戯会の劇戦闘の最中 | [opening_battle_fight.save.json](saves/opening_battle_fight.save.json) |
+| [opening_battle_start](https://name-name.llll-ll.com/play/sit-by-me?save=opening_battle_start) | お遊戯会の劇戦闘の開始から | [opening_battle_start.save.json](saves/opening_battle_start.save.json) |
+| [play_cancelled_promise_start](https://name-name.llll-ll.com/play/sit-by-me?save=play_cancelled_promise_start) | 劇の中止後の約束の会話から | [play_cancelled_promise_start.save.json](saves/play_cancelled_promise_start.save.json) |
+| [playground_walk](https://name-name.llll-ll.com/play/sit-by-me?save=playground_walk) | 運動場（劇の中止後の場面）を歩く | [playground_walk.save.json](saves/playground_walk.save.json) |
+| [playroom_walk](https://name-name.llll-ll.com/play/sit-by-me?save=playroom_walk) | 遊戯室（お遊戯会の場面）を歩く | [playroom_walk.save.json](saves/playroom_walk.save.json) |
+| [sample_field_walk](https://name-name.llll-ll.com/play/sit-by-me?save=sample_field_walk) | 時の最果てを歩く | [sample_field_walk.save.json](saves/sample_field_walk.save.json) |
 
-| 再開点 | 内容 |
-|---|---|
-| [opening_battle_fight](saves/opening_battle_fight.save.json) | お遊戯会の劇戦闘の最中 |
-| [opening_battle_start](saves/opening_battle_start.save.json) | お遊戯会の劇戦闘の開始から |
-| [play_cancelled_promise_start](saves/play_cancelled_promise_start.save.json) | 劇の中止後の約束の会話から |
-| [playground_walk](saves/playground_walk.save.json) | 運動場（劇の中止後の場面）を歩く |
-| [playroom_walk](saves/playroom_walk.save.json) | 遊戯室（お遊戯会の場面）を歩く |
-| [sample_field_walk](saves/sample_field_walk.save.json) | 時の最果てを歩く |
-
-セーブからの再開直後は、既定では場面開始のトリガーを起こさない。`*_start` の再開点は `field.fireAuto: true`（name-name Issue #1155）で、その場面のイベント（劇戦闘・約束の会話）を再開直後に起こす。#1155 が入るまでは歩けるだけ（各再開点の暫定に書く）。
+セーブからの再開直後は、既定では場面開始のトリガーを起こさない。`*_start` の再開点は `field.fireAuto: true`（name-name Issue #1155）で、その場面のイベント（劇戦闘・約束の会話）を再開直後に起こす。
 
 見た目の決定の一覧と、画面を見せてよい状態のチェックリスト: [demo-look-list.md](../docs/production/demo-look-list.md)
 
