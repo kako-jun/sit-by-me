@@ -438,6 +438,58 @@ def _skill_and_blade_lines():
     return lines
 
 
+ELEMENTS = {"火": "fire", "水": "water", "土": "earth", "風": "wind"}  # 召喚獣.yaml の属性 → name-name の属性 id
+
+
+def magicites():
+    """台帳 魔石.yaml の行に、召喚獣.yaml の名前と属性を足して返す。
+
+    持ち主・石の重複（1人1個・重複不可）、採用していない絵、属性と効果の食い違いは FAIL。
+    """
+    beasts = {r["召喚獣ID"]: r for r in _table("召喚獣")}
+    people = {r["人物ID"] for r in _table("人物")}
+    rows, seen = [], {"魔石ID": set(), "人物ID": set(), "召喚獣ID": set()}
+    for row in _table("魔石"):
+        ident = row["魔石ID"]
+        for column, values in seen.items():
+            if row[column] in values:
+                raise SystemExit(f"{ident}: {column} {row[column]} が重複しています（魔石は1人1個・重複不可）")
+            values.add(row[column])
+        beast = beasts.get(row["召喚獣ID"])
+        if row["人物ID"] not in people or not beast:
+            raise SystemExit(f"{ident}: 人物ID か 召喚獣ID が台帳にありません")
+        path = row["戦闘の絵"]
+        if f"`{path}`" not in beast["画像状態"] or not (ROOT / path).is_file():
+            raise SystemExit(f"{ident}: 戦闘の絵 {path} が {row['召喚獣ID']} の画像状態に無いか、実在しません")
+        element = ELEMENTS.get(beast["属性"])
+        if not element or not row["効果"].endswith(f" type={element}"):
+            raise SystemExit(f"{ident}: 効果の type= が {row['召喚獣ID']} の属性 {beast['属性']!r} と合いません")
+        rows.append({**row, "召喚獣名": beast["名称"].split("（")[0], "属性": element})
+    return rows
+
+
+def _magicite_lines(stones):
+    lines = []
+    for row in stones:
+        beast = row["召喚獣ID"]
+        lines += [
+            f"[召喚獣 {beast}]",
+            f"名前: {row['召喚獣名']}",
+            f"属性: {row['属性']}",
+            f"画像: {row['戦闘の絵'].removeprefix('assets/images/')}",
+            f"対象: {row['対象']}",
+            f"効果: {row['効果']}",
+            "[/召喚獣]",
+            "",
+            f"[魔石 {row['魔石ID']}]",
+            f"名前: {row['召喚獣名']}の魔石",
+            f"召喚獣id: {beast}",
+            "[/魔石]",
+            "",
+        ]
+    return lines
+
+
 def _price(item):
     """アイテム台帳の「価格」（円）。name-name の `価格:` は 0 以上の整数。"""
     price = str(item["価格"])
@@ -491,6 +543,9 @@ def render_data(records, sample=None):
         lines += [f"[アイテム {item['アイテムID']}]", f"名前: {item['名称']}", f"種別: {item['種別']}", *([f"価格: {_price(item)}"] if item.get("価格") else []),
                   f"効果: {item['効果']}", "[/アイテム]", ""]
     lines += _skill_and_blade_lines()
+    stones = magicites()
+    lines += _magicite_lines(stones)
+    held = {r["人物ID"]: r["魔石ID"] for r in stones}
     magic = {r["魔法ID"]: r for r in _table("魔法")}
     for sid, (target, effect) in SPELLS.items():
         name = re.sub(r"[*]", "", magic[sid]["魔法名"]).split("（")[0].strip()
@@ -507,10 +562,11 @@ def render_data(records, sample=None):
             *([f"経験値表: {', '.join(map(str, SAMPLE_EXP_TABLE))}", f"成長: {SAMPLE_GROWTH}"] if sample and sample["encounter"] else []),
             f"人物: {cid}",
             f"形態: {FORM}",
+            *([f"魔石: {held[cid]}"] if cid in held else []),
             "[/パーティ]",
             "",
         ]
-    note = "数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量と価格は仮値。所持個数は再開点の台帳の仮値）。刀は台帳 刀配分案の採用20本（値段は決定 SIT.blade-*。能力値は未決で付けない）。特技は台帳 特技.yaml（成功率・レア率は仮値）"
+    note = "数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量と価格は仮値。所持個数は再開点の台帳の仮値）。刀は台帳 刀配分案の採用20本（値段は決定 SIT.blade-*。能力値は未決で付けない）。特技は台帳 特技.yaml（成功率・レア率は仮値）。召喚獣と魔石は台帳 魔石.yaml・召喚獣.yaml（持ち主は決定 SIT.magicite-story-holders。召喚の対象と効果量は仮値）"
     if sample and sample["encounter"]:
         note += f"。{SAMPLE_NOTE}: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2）"
     return f"{head}\n{_head(note)}\n\n" + "\n".join(lines).rstrip() + "\n"
@@ -518,7 +574,7 @@ def render_data(records, sample=None):
 
 def render_readme(records, sample=None):
     rows = ["| 生成ファイル | 正本 |", "|---|---|", "| [script.md](ja/script.md)（入口） | 台帳 docs/ledger/イベント/%s.yaml の出現位置 |" % ENTRY_EVENT,
-            "| [data.md](ja/data.md) | 敵.yaml・人物.yaml・アイテム.yaml・特技.yaml・刀配分案.yaml・敵戦利品.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |"]
+            "| [data.md](ja/data.md) | 敵.yaml・人物.yaml・アイテム.yaml・特技.yaml・刀配分案.yaml・敵戦利品.yaml・魔石.yaml・召喚獣.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |"]
     for ident in FIELD_EVENTS:
         rows.append(f"| [events/{ident}.md](ja/events/{ident}.md) | [{ident}.yaml](../docs/ledger/イベント/{ident}.yaml) |")
     if sample:
@@ -657,7 +713,7 @@ def outputs():
         r = yaml.safe_load(path.read_text(encoding="utf-8"))
         if str(r.get("場面ID")) == SAMPLE_SCENE and "@" + str(r.get("位置")) != sample["position"]:
             raise SystemExit(f"{path.stem}: 位置 {r.get('位置')} がサンプルの出現位置 {sample['position'][1:]} と違います")
-    source = "イベント台帳|敵|人物|サンプルMAP|アイテム|特技|刀配分案|刀能力配分案|刀候補|敵戦利品|素材|決定"
+    source = "イベント台帳|敵|人物|サンプルMAP|アイテム|特技|刀配分案|刀能力配分案|刀候補|敵戦利品|素材|決定|魔石|召喚獣"
     items = [
         ("G-play-script", "name-name 入口md", "play/ja/script.md", source, render_script(records)),
         ("G-play-data", "name-name 共通定義md", "play/ja/data.md", source, render_data(records, sample)),
