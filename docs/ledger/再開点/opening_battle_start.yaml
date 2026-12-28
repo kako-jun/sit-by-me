@@ -10,5 +10,5 @@
 "所持品": "sit_heal_hp_single=5;sit_heal_full_single=1;sit_revive_down_single=2"
 "刀": "C001=WREF-009;C002=WREF-021"
 "所持金": "50000"
-"暫定": "所持品の個数と所持金 50000円は仮値（暫定。決定ではない。#237）。再開直後に場面開始のイベント（劇戦闘）を起こすセーブの項目 field.fireAuto は name-name Issue #1155 で追加中。入るまでは歩けるだけ。HP は仮値"
+"暫定": "所持品の個数と所持金 50000円は仮値（暫定。決定ではない。#237）。再開直後に場面開始のイベント（劇戦闘）を起こす（セーブの項目 field.fireAuto。name-name Issue #1155）。HP は仮値"
 "状態": "blocked"

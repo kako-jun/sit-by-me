@@ -429,9 +429,9 @@ uv run python3 scripts/content_ledger_views.py build で更新する。
 | M011 | 未定 | 未定 | 未定 | 新規登録のため（2026-10-15） |
 | M012 | 未定 | 未定 | 未定 | 同上 |
 | M152 | 未定 | 未定 | 未定 | 同上 |
-| M101 | 未定 | sit_heal_hp_single | sit_revive_down_single | デモの敵の ぬすむ枠（決定 SIT.steal-blade-names） |
-| M104 | 未定 | sit_heal_hp_single | sit_revive_down_single | デモの敵の ぬすむ枠（決定 SIT.steal-blade-names） |
-| M148 | 未定 | sit_heal_hp_single | sit_revive_down_single | デモの敵の ぬすむ枠（決定 SIT.steal-blade-names） |
+| M101 | 未定 | sit_heal_hp_single | sit_revive_down_single | デモの敵の ぬすむ枠（決定 SIT.steal-blade-names・SIT.steal-slot-contents-and-rate） |
+| M104 | 未定 | sit_heal_hp_single | sit_revive_down_single | デモの敵の ぬすむ枠（決定 SIT.steal-blade-names・SIT.steal-slot-contents-and-rate） |
+| M148 | 未定 | sit_heal_hp_single | sit_revive_down_single | デモの敵の ぬすむ枠（決定 SIT.steal-blade-names・SIT.steal-slot-contents-and-rate） |
 
 ## BGM
 

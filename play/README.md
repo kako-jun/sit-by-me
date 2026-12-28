@@ -17,7 +17,7 @@ name-name の worker が `scriptsDirs.ja=play/ja` として `play/ja/` 直下と
 ## 途中の場面から始める（デモ・確認の手順）
 
 オープニングを毎回通らない。**下の URL を開くだけで、その再開点から始まる**（`/play/sit-by-me?save=<再開点ID>`。name-name Issue #1265）。
-公開ブランチ（main）の `play/saves/`（台帳 `docs/ledger/再開点/` から生成）を読む。端末のセーブ（localStorage）は読み書きしない。
+公開ブランチ（main）の `play/saves/`（台帳 `docs/ledger/再開点/` から生成）を読む。URL を開いて再開点を読むときは、端末のセーブ（localStorage）を使わない（始めたあとにメニューの「セーブ」をすれば、ふだんどおり端末に残る）。
 
 | 再開点（開く URL） | 内容 | セーブ JSON |
 |---|---|---|

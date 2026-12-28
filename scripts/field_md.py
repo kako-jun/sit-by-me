@@ -116,7 +116,7 @@ SAMPLE_GROWTH = "hp+10, atk+2, def+1, agi+1"
 PARTY = ("C001", "C002", "C003", "C004")
 MONSTER_SPRITE = "enemies/{id}.webp"
 PLAY_URL = "https://name-name.llll-ll.com/play/sit-by-me"  # 公開の /play（再開点のリンクに使う）
-BLADE_BASE_PRICE = 10000  # 刀の1本目の値段（円）。決定 SIT.blade-base-price-10000。倍々（SIT.blade-per-person-doubling）はエンジンの既定
+BLADE_PRICE_DECISION = "SIT.blade-base-price-10000"  # 刀の1本目の値段の正本（決定表）。倍々（SIT.blade-per-person-doubling）はエンジンの既定
 FORM = "elementary"  # 歩行絵・戦闘ポーズが全員揃う時期。ERA-01 は幼稚園期なので暫定
 FORMS_GENERATED_KEY = "_generated"  # 目録 JSON の生成物の印（name-name は未知キーを読まない）
 MARKER = "<!-- 生成物。台帳が正本。編集しない。"  # 先頭の固定部分。続けて暫定の注記と -->
@@ -371,12 +371,27 @@ def _steal_lines(mid, row, goods):
     return lines
 
 
+def _blade_base_price():
+    """決定表の SIT.blade-base-price-10000 の要点から、刀の1本目の値段を読む。有効でない・読めないは FAIL。
+
+    決定表は大きいので、その決定のブロックだけを parse する。
+    """
+    text = (ROOT / "docs/ledger/決定.yaml").read_text(encoding="utf-8")
+    block = re.search(rf'^- "決定ID": "{re.escape(BLADE_PRICE_DECISION)}"\n(?:  .*\n)*', text, re.M)
+    record = yaml.safe_load(block[0])[0] if block else {}
+    price = re.search(r"（1本目の値段）は([0-9][0-9,]*)円", str(record.get("決定の要点") or ""))
+    if record.get("状態") != "有効" or not price:
+        raise SystemExit(f"決定 {BLADE_PRICE_DECISION} から刀の1本目の値段を読めません")
+    return int(price[1].replace(",", ""))
+
+
 def _skill_and_blade_lines():
     """特技と、採用済みの刀（刀配分案の 状態=採用）の売り物。能力値（装備時）は未決なので出さない。"""
     skills = {r["特技ID"]: r for r in _table("特技")}
     abilities = {(r["人物ID"], r["刀候補ID"]): r["特技ID"] for r in _table("刀能力配分案") if r["特技ID"]}
     blades = {r["刀候補ID"]: r for r in _table("刀候補")}
-    images = {r["素材ID"]: r["パス"] for r in _table("素材") if r["種別"] == "刀アプリストア派生" and r["状態"] == "採用"}
+    price = _blade_base_price()
+    images = {r["素材ID"]: r for r in _table("素材") if r["種別"] == "刀アプリストア派生" and r["状態"] == "採用"}
     lines = []
     for ident, skill in skills.items():
         lines += [f"[特技 {ident}]", f"名前: {skill['名称']}", f"対象: {skill['対象']}", f"効果: {skill['効果']}", "[/特技]", ""]
@@ -384,7 +399,10 @@ def _skill_and_blade_lines():
         if row["状態"] != "採用":
             continue
         owner, ident = row["人物ID"], row["刀候補ID"]
-        path = images.get(row["一覧画像素材ID"], "")
+        asset = images.get(row["一覧画像素材ID"], {})
+        path = asset.get("パス", "")
+        if asset and asset["所有者ID"] != owner:
+            raise SystemExit(f"{row['配分ID']}: 一覧画像素材ID {row['一覧画像素材ID']} の所有者が {owner} ではありません")
         if not path or not (ROOT / path).is_file():
             raise SystemExit(f"{row['配分ID']}: 一覧画像素材ID {row['一覧画像素材ID']} の採用済みの派生画像がありません")
         skill = abilities.get((owner, ident))
@@ -396,7 +414,7 @@ def _skill_and_blade_lines():
             "種別: 武器",
             "売り物: 刀",
             f"持ち主: {owner}",
-            f"基準額: {BLADE_BASE_PRICE}",
+            f"基準額: {price}",
             f"画像: {path.removeprefix('assets/images/')}",
             *([f"わざ: {skill}"] if skill else []),
             "[/アイテム]",
@@ -494,7 +512,7 @@ def render_readme(records, sample=None):
         "## 途中の場面から始める（デモ・確認の手順）",
         "",
         "オープニングを毎回通らない。**下の URL を開くだけで、その再開点から始まる**（`/play/sit-by-me?save=<再開点ID>`。name-name Issue #1265）。",
-        "公開ブランチ（main）の `play/saves/`（台帳 `docs/ledger/再開点/` から生成）を読む。端末のセーブ（localStorage）は読み書きしない。",
+        "公開ブランチ（main）の `play/saves/`（台帳 `docs/ledger/再開点/` から生成）を読む。URL を開いて再開点を読むときは、端末のセーブ（localStorage）を使わない（始めたあとにメニューの「セーブ」をすれば、ふだんどおり端末に残る）。",
         "",
         "| 再開点（開く URL） | 内容 | セーブ JSON |",
         "|---|---|---|",
@@ -615,7 +633,7 @@ def outputs():
         r = yaml.safe_load(path.read_text(encoding="utf-8"))
         if str(r.get("場面ID")) == SAMPLE_SCENE and "@" + str(r.get("位置")) != sample["position"]:
             raise SystemExit(f"{path.stem}: 位置 {r.get('位置')} がサンプルの出現位置 {sample['position'][1:]} と違います")
-    source = "イベント台帳|敵|人物|サンプルMAP|アイテム"
+    source = "イベント台帳|敵|人物|サンプルMAP|アイテム|特技|刀配分案|刀能力配分案|刀候補|敵戦利品|素材|決定"
     items = [
         ("G-play-script", "name-name 入口md", "play/ja/script.md", source, render_script(records)),
         ("G-play-data", "name-name 共通定義md", "play/ja/data.md", source, render_data(records, sample)),

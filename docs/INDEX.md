@@ -276,7 +276,7 @@
 | se-sounds | 派生物・機械出力 | 仮SEの音声（合成パラメータから生成） | 許可 | docs/se-registry.md |
 | se-manifest | データ | name-name の仮SE再生経路用の割当（ID→音声ファイル） | 許可 | docs/se-registry.md |
 | resume-point-ledger | 再開点の台帳の試作 | セーブから途中の場面を再開するための再開点（場面・位置・パーティ・戦闘）。play/saves/ のセーブ JSON の正本 | 許可 | play/README.md |
-| play-resume-saves | 生成物（再開用セーブ JSON） | name-name の ?resume= で読むセーブ。再開点の台帳から生成 | 許可 | play/README.md |
+| play-resume-saves | 生成物（再開用セーブ JSON） | name-name の ?save=<再開点ID>（または ?resume=）で読むセーブ。再開点の台帳から生成 | 許可 | play/README.md |
 
 ### スクリプト・テスト・スキルのファイル一覧（実在ファイルから生成。手編集禁止）
 
