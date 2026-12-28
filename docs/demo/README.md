@@ -31,6 +31,7 @@ kako-jun に見せる「最初に遊べる範囲」の全部入りサンプル�
 - E001〜E003 のつなぎ方（方針だけ）: 3つとも SMP-01 の同じマップの中で、場面ごとの [トリガー]（イベントの起動条件）で起動する。マップを渡り歩かない。E001 の戦闘の中断後に E002、続けて E003（運動場の約束）へ進み、背景・出現位置・行き先はイベント台帳（[イベント/](../ledger/イベント/)）が正本。E003 の末尾からサンプルの歩ける場面 `sample_field` へ `[場面移動:]` で移る（生成器 [field_md.py](../../scripts/field_md.py) が出す。台帳 サンプルMAP.yaml の起動イベントの最後が入り口）。
 - 承認済み: 背景の画像と戦闘背景（旧版の歩行マスクも）。承認待ち（暫定）: 2026-11-15 に差し替えた歩行マスク（A-1363）と前面レイヤー（A-1365）。いずれも [素材.yaml](../ledger/素材.yaml) に登録済み。[sample-field](../production/sample-field/SMP-01-plan.json) のモックが設計の元。
 - 歩ける場面 `sample_field`（歩行マスク・戦闘背景 BG013・サンプル専用のエンカウント）と再開点 `sample_field_walk` は field_md.py が play/ に生成する（サンプル専用・暫定。敵は M101・M104・M148 の仮の数値で、数値の正本は [#237](https://github.com/kako-jun/sit-by-me/issues/237)）。マップ端の切り替えは作らない。
+- 買い物場所: `sample_field` の奥の光の柱の足元へ歩いて入ると店が開く（決定 `DEMO.sample-shop-in-sample-field`。位置は [サンプルMAP.yaml](../ledger/サンプルMAP.yaml)、並ぶ品と値段は [アイテム.yaml](../ledger/アイテム.yaml)。値段は暫定）。
 
 ## 見せ方（確認の仕方）
 
@@ -47,9 +48,9 @@ kako-jun に見せる「最初に遊べる範囲」の全部入りサンプル�
 | 画面の見た目の決定 | [demo-look-list.md](../production/demo-look-list.md)（出典は [field-ui-wireframe.md](../field-ui-wireframe.md) ほか） |
 | イベントのセリフ・脚本 | 台帳（[イベント/](../ledger/イベント/)・[NPCセリフ.yaml](../ledger/NPCセリフ.yaml)・[NPC配置.yaml](../ledger/NPC配置.yaml)）。`play/` の md は台帳から生成するスナップショット（[#250](https://github.com/kako-jun/sit-by-me/issues/250)） |
 | 敵・魔法・人物 | [敵.yaml](../ledger/敵.yaml)・[魔法.yaml](../ledger/魔法.yaml)・[人物.yaml](../ledger/人物.yaml) |
-| 回復アイテム（どうぐ） | [アイテム.yaml](../ledger/アイテム.yaml)（効果の量は暫定。所持個数は [再開点](../ledger/再開点/) の台帳の「所持品」。案の正本は #237） |
+| 回復アイテム（どうぐ） | [アイテム.yaml](../ledger/アイテム.yaml)（効果の量と価格は暫定。所持個数は [再開点](../ledger/再開点/) の台帳の「所持品」。案の正本は #237） |
 | 刀（そうび・アプリストア）と ぬすむ（わざ） | [刀配分案.yaml](../ledger/刀配分案.yaml)・[刀能力配分案.yaml](../ledger/刀能力配分案.yaml)・[特技.yaml](../ledger/特技.yaml)・[敵戦利品.yaml](../ledger/敵戦利品.yaml)（成功率・レア率は暫定。持たせる刀と所持金は [再開点](../ledger/再開点/) の台帳の「刀」「所持金」） |
-| 数値（能力値・経験値・価格） | 台帳に数値は無い。案は [#237](https://github.com/kako-jun/sit-by-me/issues/237)（暫定と明記する） |
+| 数値（能力値・経験値・価格） | 能力値・経験値の数値は台帳に無い。価格は [アイテム.yaml](../ledger/アイテム.yaml) の「価格」（暫定）と刀の値段の決定 `SIT.blade-*`。案は [#237](https://github.com/kako-jun/sit-by-me/issues/237)（暫定と明記する） |
 | 戦闘背景 | [戦闘背景.yaml](../ledger/戦闘背景.yaml)（[#267](https://github.com/kako-jun/sit-by-me/issues/267)） |
 | 寺町の画像（背景素材） | [素材.yaml](../ledger/素材.yaml)・[MAP.yaml](../ledger/MAP.yaml)（[#191](https://github.com/kako-jun/sit-by-me/issues/191)） |
 | エンジン側（name-name）の足りない機能 | name-name [#1084](https://github.com/kako-jun/name-name/issues/1084) |

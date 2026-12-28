@@ -4,8 +4,10 @@ import re
 import sys
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import yaml
+from PIL import Image
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "scripts"))
@@ -72,7 +74,7 @@ class GeneratedItems(unittest.TestCase):
         cls.blocks = dict(re.findall(r"^\[アイテム (\S+)\]\n(.*?)^\[/アイテム\]$", cls.outputs["play/ja/data.md"], re.M | re.S))
 
     def test_every_ledger_item_is_declared_in_data_md(self):
-        expected = {r["アイテムID"]: f"名前: {r['名称']}\n種別: {r['種別']}\n効果: {r['効果']}\n" for r in ledger_items()}
+        expected = {r["アイテムID"]: f"名前: {r['名称']}\n種別: {r['種別']}\n" + (f"価格: {r['価格']}\n" if r["価格"] else "") + f"効果: {r['効果']}\n" for r in ledger_items()}
         self.assertEqual({k: v for k, v in self.blocks.items() if not k.startswith("WREF-")}, expected)
 
     def test_every_saved_item_id_is_declared_in_data_md(self):
@@ -88,6 +90,71 @@ class GeneratedItems(unittest.TestCase):
         for row in ledger_items():
             with self.subTest(item=row["アイテムID"]):
                 self.assertRegex(row["効果"], rf"\A(?:{form.pattern})\Z")
+
+
+class SampleShop(unittest.TestCase):
+    """サンプルの買い物場所（#321）: 台帳の価格・位置 → 場所トリガーと [買い物:]。"""
+
+    def sample(self, **row_change):
+        records = {i: field_md._load(field_md.EVENTS / f"{i}.yaml") for i in field_md.FIELD_EVENTS}
+        table = field_md._table
+        rows = [{**table("サンプルMAP")[0], **row_change}]
+        with mock.patch.object(field_md, "_table", lambda name: rows if name == "サンプルMAP" else table(name)):
+            return field_md.sample_map(records)
+
+    def test_shop_opens_on_a_place_trigger_and_sells_only_priced_items(self):
+        sample = self.sample()
+        md = field_md.render_sample_field(sample)
+        priced = [r["アイテムID"] for r in ledger_items() if r["価格"]]
+        self.assertEqual(priced, ["sit_heal_hp_single"])
+        self.assertIn(f"[トリガー @{sample['shop']} 半径=48 scene=sample_field_shop]\n", md)
+        self.assertIn("[イベント sample_field_shop]\n[買い物: sit_heal_hp_single]\n[/イベント]\n", md)
+
+    def test_blank_position_means_no_shop(self):
+        self.assertNotIn("買い物", field_md.render_sample_field(self.sample(買い物の位置="")))
+
+    def test_position_at_the_spawn_or_malformed_fails(self):
+        for value in (self.sample()["position"].lstrip("@"), "836"):
+            with self.subTest(value=value), self.assertRaises(SystemExit):
+                self.sample(買い物の位置=value)
+
+    def test_position_without_any_priced_item_fails(self):
+        table = field_md._table
+        unpriced = [{**r, "価格": ""} for r in table("アイテム")]
+        with mock.patch.object(field_md, "_table", lambda name: unpriced if name == "アイテム" else table(name)):
+            with self.assertRaises(SystemExit):
+                field_md.sample_map({i: field_md._load(field_md.EVENTS / f"{i}.yaml") for i in field_md.FIELD_EVENTS})
+
+    def test_position_must_be_farther_than_the_radius_from_the_spawn(self):
+        x, y = map(int, self.sample()["position"].lstrip("@").split(","))
+        with self.assertRaises(SystemExit):
+            self.sample(買い物の位置=f"{x},{y - 48}")
+        self.assertEqual(self.sample(買い物の位置=f"{x},{y - 49}")["shop"], f"{x},{y - 49}")
+
+    def test_price_must_be_a_positive_integer(self):
+        for value in ("0", "-1", "100円", "1.5"):
+            with self.subTest(value=value), self.assertRaises(SystemExit):
+                field_md._price({"アイテムID": "x", "価格": value})
+
+    def test_several_points_in_the_shop_circle_are_reachable_from_the_spawn(self):
+        sample = self.sample()
+        x, y = map(int, sample["shop"].split(","))
+        spawn = tuple(map(int, sample["position"].lstrip("@").split(",")))
+        with Image.open(ROOT / "assets/images" / sample["background"]) as background:
+            width, height = background.size
+        with Image.open(ROOT / "assets/images" / sample["mask"]) as image:
+            mask = image.convert("L").resize((width, height), Image.NEAREST)
+        pixels = mask.load()
+        seen, queue = {spawn}, [spawn]
+        while queue:  # 2px 刻みの塗りつぶし（歩けるのは白）
+            cx, cy = queue.pop()
+            for nx, ny in ((cx + 2, cy), (cx - 2, cy), (cx, cy + 2), (cx, cy - 2)):
+                if 0 <= nx < width and 0 <= ny < height and (nx, ny) not in seen and pixels[nx, ny] >= 128:
+                    seen.add((nx, ny))
+                    queue.append((nx, ny))
+        for point in ((x, y), (x, y + 46), (x - 24, y + 24), (x + 24, y + 24), (x - 40, y), (x + 40, y)):
+            with self.subTest(point=point):
+                self.assertIn(point, seen)
 
 
 if __name__ == "__main__":

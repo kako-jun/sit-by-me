@@ -445,7 +445,7 @@ class SampleField(FieldMdCase):
         self.assertIn("title: 時の最果て\n", text)  # 表示名に括弧書きを出さない（#286）
         self.assertIn("## sample_field: 時の最果て\n", text)
         self.assertNotIn("サンプル専用）", text)
-        self.assertNotIn("[トリガー", text)  # 歩くだけ。NPC・マップ端の切り替えも無い
+        self.assertEqual(text.count("[トリガー"), 1)  # 買い物場所の踏み込みだけ（場面開始なし）。NPC・マップ端の切り替えも無い
         self.assertNotIn("[NPC", text)
         self.assertIn("サンプル専用・暫定", self.out("play/README.md"))
 

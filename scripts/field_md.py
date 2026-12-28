@@ -16,6 +16,7 @@ TBD が残る台帳（状態=blocked）からも骨組みは作れるが、block
 import argparse
 import hashlib
 import json
+import math
 import re
 import sys
 from pathlib import Path
@@ -90,6 +91,10 @@ FIELD_EVENTS = ("opening_battle", "evacuation_after_play", "play_cancelled_promi
 # 場面ID は名前付き（発生順を埋め込まない）。サンプル専用・暫定で、本編の MAP・接続・エンカウントの決定は借りない・変えない。
 SAMPLE_SCENE = "sample_field"
 SAMPLE_NOTE = "サンプル専用・暫定"
+# 買い物場所（決定 DEMO.sample-shop-in-sample-field）。位置は台帳 サンプルMAP.yaml の「買い物の位置」、並べる品はアイテム台帳の「価格」がある行。
+# 半径は踏み込みの円（背景 px。name-name の [トリガー] の 半径=）。
+SHOP_EVENT = "sample_field_shop"
+SHOP_RADIUS = 48
 # サンプル専用エンカウント（決定 DEMO.sample-road-encounter-switch。本編の「スマホ購入前の寺町では通常エンカウントなし」は変えない）。
 # 率・群・敵の数値はすべて暫定（数値の正本は台帳に無く #237 で案を詰める）。戦闘が数ターンで終わる程度の仮値（敵ごとの HP・AGI は下の SAMPLE_ENEMY_STATS の注記）。
 #   率 1/8: 歩き始めて数歩〜十数歩で遭遇する程度の、デモで確かめやすい値（DQ4 式の分母。name-name の docs/spec/markdown-v0.1.md「エンカウント」）。
@@ -259,11 +264,18 @@ def sample_map(records):
         if _text(entry, "背景画像") and _text(entry, "歩行マスク") and (
                 _text(entry, "背景画像") != paths["背景"][len(prefix):] or _text(entry, "歩行マスク") != paths["マスク"][len(prefix):]):
             raise SystemExit(f"サンプルMAP: {entry_from} の背景・マスクが流用元 {source} の登録と違います（出現位置を借りられません）")
+    shop = str(row.get("買い物の位置") or "")
+    goods = [r["アイテムID"] for r in _table("アイテム") if r.get("価格")]
+    if shop and (not re.fullmatch(r"[0-9]+,[0-9]+", shop) or not goods):
+        raise SystemExit(f"サンプルMAP: 買い物の位置は x,y の形で、価格のある品がアイテム台帳に必要: {shop!r}")
+    if shop and math.dist(*[tuple(map(int, p.lstrip("@").split(","))) for p in (shop, position)]) <= SHOP_RADIUS:
+        raise SystemExit(f"サンプルMAP: 買い物の位置が出現位置に近すぎる（入った直後に店が開く）: {shop}")
     encounter = row["エンカウント"] == "あり"
     return {
         "title": row["名称"], "background": paths["背景"][len(prefix):], "mask": paths["マスク"][len(prefix):], "battle": battle,
         "foreground": paths["前面"][len(prefix):] if "前面" in paths else "",
         "entry_from": entry_from, "position": position, "encounter": encounter, "source": source, "own": own,
+        "shop": shop, "goods": goods,
     }
 
 
@@ -309,6 +321,9 @@ def render_sample_field(sample):
         lines.append(f"[エンカウント率: {SAMPLE_ENCOUNTER_RATE}]")
         lines.append(f"[エンカウント群: {', '.join(SAMPLE_ENCOUNTER_GROUPS)}]")
     lines.append(f"[プレイヤー {sample['position']}]")
+    if sample["shop"]:
+        lines += [f"[トリガー @{sample['shop']} 半径={SHOP_RADIUS} scene={SHOP_EVENT}]", "",
+                  f"[イベント {SHOP_EVENT}]", f"[買い物: {', '.join(sample['goods'])}]", "[/イベント]"]
     return f"{head}\n{_head(note)}\n\n" + "\n".join(lines) + "\n"
 
 
@@ -423,6 +438,14 @@ def _skill_and_blade_lines():
     return lines
 
 
+def _price(item):
+    """アイテム台帳の「価格」（円）。name-name の `価格:` は 0 以上の整数。"""
+    price = str(item["価格"])
+    if not re.fullmatch(r"[1-9][0-9]*", price):
+        raise SystemExit(f"{item['アイテムID']}: 価格は 1 以上の整数: {price!r}")
+    return price
+
+
 def render_data(records, sample=None):
     enemies = {r["敵ID"]: r for r in _table("敵")}
     people = {r["人物ID"]: r for r in _table("人物")}
@@ -465,7 +488,8 @@ def render_data(records, sample=None):
             "",
         ]
     for item in _table("アイテム"):
-        lines += [f"[アイテム {item['アイテムID']}]", f"名前: {item['名称']}", f"種別: {item['種別']}", f"効果: {item['効果']}", "[/アイテム]", ""]
+        lines += [f"[アイテム {item['アイテムID']}]", f"名前: {item['名称']}", f"種別: {item['種別']}", *([f"価格: {_price(item)}"] if item.get("価格") else []),
+                  f"効果: {item['効果']}", "[/アイテム]", ""]
     lines += _skill_and_blade_lines()
     magic = {r["魔法ID"]: r for r in _table("魔法")}
     for sid, (target, effect) in SPELLS.items():
@@ -486,7 +510,7 @@ def render_data(records, sample=None):
             "[/パーティ]",
             "",
         ]
-    note = "数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量は仮値。所持個数は再開点の台帳の仮値）。刀は台帳 刀配分案の採用20本（値段は決定 SIT.blade-*。能力値は未決で付けない）。特技は台帳 特技.yaml（成功率・レア率は仮値）"
+    note = "数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量と価格は仮値。所持個数は再開点の台帳の仮値）。刀は台帳 刀配分案の採用20本（値段は決定 SIT.blade-*。能力値は未決で付けない）。特技は台帳 特技.yaml（成功率・レア率は仮値）"
     if sample and sample["encounter"]:
         note += f"。{SAMPLE_NOTE}: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2）"
     return f"{head}\n{_head(note)}\n\n" + "\n".join(lines).rstrip() + "\n"
@@ -641,7 +665,7 @@ def outputs():
     ]
     for ident in FIELD_EVENTS:
         items.append((f"G-play-event-{ident}", "name-name 場面md", f"play/ja/events/{ident}.md", f"イベント台帳:{ident}", render_event(records[ident], records, sample)))
-    items.append((f"G-play-event-{SAMPLE_SCENE}", "name-name 場面md", f"play/ja/events/{SAMPLE_SCENE}.md", "サンプルMAP|素材|戦闘背景", render_sample_field(sample)))
+    items.append((f"G-play-event-{SAMPLE_SCENE}", "name-name 場面md", f"play/ja/events/{SAMPLE_SCENE}.md", "サンプルMAP|素材|戦闘背景|アイテム", render_sample_field(sample)))
     items.append(("G-play-field-emotions", "感情吹き出しの宣言JSON", "assets/field/sit-field-emotions.json", "assets/images/effects/field-emotion", render_emotions()))
     items.append(("G-play-character-forms", "人物の形態の目録JSON", "assets/field/sit-character-forms.json", "assets/images/characters", render_forms()))
     import resume_saves  # 再開点の台帳 → セーブJSON（同じ scripts/ 内）
