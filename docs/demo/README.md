@@ -47,6 +47,7 @@ kako-jun に見せる「最初に遊べる範囲」の全部入りサンプル�
 | 画面の見た目の決定 | [demo-look-list.md](../production/demo-look-list.md)（出典は [field-ui-wireframe.md](../field-ui-wireframe.md) ほか） |
 | イベントのセリフ・脚本 | 台帳（[イベント/](../ledger/イベント/)・[NPCセリフ.yaml](../ledger/NPCセリフ.yaml)・[NPC配置.yaml](../ledger/NPC配置.yaml)）。`play/` の md は台帳から生成するスナップショット（[#250](https://github.com/kako-jun/sit-by-me/issues/250)） |
 | 敵・魔法・人物 | [敵.yaml](../ledger/敵.yaml)・[魔法.yaml](../ledger/魔法.yaml)・[人物.yaml](../ledger/人物.yaml) |
+| 回復アイテム（どうぐ） | [アイテム.yaml](../ledger/アイテム.yaml)（効果の量は暫定。所持個数は [再開点](../ledger/再開点/) の台帳の「所持品」。案の正本は #237） |
 | 数値（能力値・経験値・価格） | 台帳に数値は無い。案は [#237](https://github.com/kako-jun/sit-by-me/issues/237)（暫定と明記する） |
 | 戦闘背景 | [戦闘背景.yaml](../ledger/戦闘背景.yaml)（[#267](https://github.com/kako-jun/sit-by-me/issues/267)） |
 | 寺町の画像（背景素材） | [素材.yaml](../ledger/素材.yaml)・[MAP.yaml](../ledger/MAP.yaml)（[#191](https://github.com/kako-jun/sit-by-me/issues/191)） |

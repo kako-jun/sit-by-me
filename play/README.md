@@ -8,7 +8,7 @@ name-name の worker が `scriptsDirs.ja=play/ja` として `play/ja/` 直下と
 | 生成ファイル | 正本 |
 |---|---|
 | [script.md](ja/script.md)（入口） | 台帳 docs/ledger/イベント/opening_battle.yaml の出現位置 |
-| [data.md](ja/data.md) | 敵.yaml・人物.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |
+| [data.md](ja/data.md) | 敵.yaml・人物.yaml・アイテム.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |
 | [events/opening_battle.md](ja/events/opening_battle.md) | [opening_battle.yaml](../docs/ledger/イベント/opening_battle.yaml) |
 | [events/evacuation_after_play.md](ja/events/evacuation_after_play.md) | [evacuation_after_play.yaml](../docs/ledger/イベント/evacuation_after_play.yaml) |
 | [events/play_cancelled_promise.md](ja/events/play_cancelled_promise.md) | [play_cancelled_promise.yaml](../docs/ledger/イベント/play_cancelled_promise.yaml) |

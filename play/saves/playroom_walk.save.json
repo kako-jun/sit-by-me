@@ -1,6 +1,6 @@
 {
   "_provenance": {
-    "input_sha": "82d65d1adfbe5674a27d5e2562b8ec1223eb39013696daee93c135b957031bdf"
+    "input_sha": "00f0b0821533214df33ae636ad9505d5d4018edf823f54b541667045dcfc07f1"
   },
   "slot": 0,
   "sceneId": null,
@@ -37,7 +37,11 @@
         "mp": 0
       }
     ],
-    "items": {},
+    "items": {
+      "sit_heal_hp_single": 5,
+      "sit_heal_full_single": 1,
+      "sit_revive_down_single": 2
+    },
     "equipment": {},
     "gold": 0,
     "field": {

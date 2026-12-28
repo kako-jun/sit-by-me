@@ -3,7 +3,7 @@ engine: name-name
 title: 共通定義
 hidden: true
 ---
-<!-- 生成物。台帳が正本。編集しない。 暫定: 数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。サンプル専用・暫定: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2） -->
+<!-- 生成物。台帳が正本。編集しない。 暫定: 数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量は仮値。所持個数は再開点の台帳の仮値）。サンプル専用・暫定: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2） -->
 
 ## data: 共通定義
 
@@ -58,6 +58,24 @@ GOLD: 20
 サイズ: 2x1
 スプライト: enemies/M148.webp
 [/モンスター]
+
+[アイテム sit_heal_hp_single]
+名前: ぽーしょん
+種別: 回復
+効果: heal 50
+[/アイテム]
+
+[アイテム sit_heal_full_single]
+名前: えりくさー
+種別: 回復
+効果: heal_full
+[/アイテム]
+
+[アイテム sit_revive_down_single]
+名前: しらさぎのお
+種別: 回復
+効果: revive hp=half
+[/アイテム]
 
 [呪文 MAG-07]
 名前: おにぱんち
