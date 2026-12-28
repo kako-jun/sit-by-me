@@ -1,6 +1,6 @@
 {
   "_provenance": {
-    "input_sha": "00f0b0821533214df33ae636ad9505d5d4018edf823f54b541667045dcfc07f1"
+    "input_sha": "30b6698d2ade771d8f30d9152c3463b59cf0434749779341aeea351259134879"
   },
   "slot": 0,
   "sceneId": null,
@@ -42,13 +42,34 @@
       "sit_heal_full_single": 1,
       "sit_revive_down_single": 2
     },
-    "equipment": {},
-    "gold": 0,
+    "equipment": {
+      "C001": [
+        "WREF-009"
+      ],
+      "C002": [
+        "WREF-021"
+      ]
+    },
+    "gold": 50000,
     "field": {
       "sceneId": "opening_battle",
       "x": 700,
       "y": 480,
       "facing": "down"
+    },
+    "gear": {
+      "owned": {
+        "C001": [
+          "WREF-009"
+        ],
+        "C002": [
+          "WREF-021"
+        ]
+      },
+      "blade": {
+        "C001": "WREF-009",
+        "C002": "WREF-021"
+      }
     }
   }
 }

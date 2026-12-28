@@ -3,7 +3,7 @@ engine: name-name
 title: 共通定義
 hidden: true
 ---
-<!-- 生成物。台帳が正本。編集しない。 暫定: 数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量は仮値。所持個数は再開点の台帳の仮値）。サンプル専用・暫定: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2） -->
+<!-- 生成物。台帳が正本。編集しない。 暫定: 数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量は仮値。所持個数は再開点の台帳の仮値）。刀は台帳 刀配分案の採用20本（値段は決定 SIT.blade-*。能力値は未決で付けない）。特技は台帳 特技.yaml（成功率・レア率は仮値）。サンプル専用・暫定: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2） -->
 
 ## data: 共通定義
 
@@ -33,6 +33,8 @@ EXP: 12
 GOLD: 30
 サイズ: 2x1
 スプライト: enemies/M101.webp
+ぬすむ: sit_heal_hp_single
+ぬすむレア: sit_revive_down_single
 [/モンスター]
 
 [モンスター M104]
@@ -45,6 +47,8 @@ EXP: 8
 GOLD: 15
 サイズ: 2x1
 スプライト: enemies/M104.webp
+ぬすむ: sit_heal_hp_single
+ぬすむレア: sit_revive_down_single
 [/モンスター]
 
 [モンスター M148]
@@ -57,6 +61,8 @@ EXP: 10
 GOLD: 20
 サイズ: 2x1
 スプライト: enemies/M148.webp
+ぬすむ: sit_heal_hp_single
+ぬすむレア: sit_revive_down_single
 [/モンスター]
 
 [アイテム sit_heal_hp_single]
@@ -75,6 +81,194 @@ GOLD: 20
 名前: しらさぎのお
 種別: 回復
 効果: revive hp=half
+[/アイテム]
+
+[特技 sit_steal_enemy_item]
+名前: ぬすむ
+対象: 相手単体
+効果: steal 確率=50 レア率=6
+[/特技]
+
+[アイテム WREF-001]
+名前: 七支刀
+種別: 武器
+売り物: 刀
+持ち主: C004
+基準額: 10000
+画像: weapons/app-store/shichishito-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-002]
+名前: 金錯銘鉄剣
+種別: 武器
+売り物: 刀
+持ち主: C004
+基準額: 10000
+画像: weapons/app-store/kinsaku-mei-tetsuken-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-003]
+名前: 銀象嵌銘大刀
+種別: 武器
+売り物: 刀
+持ち主: C004
+基準額: 10000
+画像: weapons/app-store/ginzougan-mei-tachi-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-004]
+名前: 中平銘鉄刀
+種別: 武器
+売り物: 刀
+持ち主: C004
+基準額: 10000
+画像: weapons/app-store/chuuhei-mei-tetsutou-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-005]
+名前: 七星剣
+種別: 武器
+売り物: 刀
+持ち主: C004
+基準額: 10000
+画像: weapons/app-store/shichiseiken-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-011]
+名前: 大典太光世
+種別: 武器
+売り物: 刀
+持ち主: C001
+基準額: 10000
+画像: weapons/app-store/odenta-mitsuyo-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-013]
+名前: 数珠丸恒次
+種別: 武器
+売り物: 刀
+持ち主: C001
+基準額: 10000
+画像: weapons/app-store/juzumaru-tsunetsugu-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-016]
+名前: ソハヤノツルキ
+種別: 武器
+売り物: 刀
+持ち主: C001
+基準額: 10000
+画像: weapons/app-store/sohaya-no-tsurugi-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-009]
+名前: 三日月宗近
+種別: 武器
+売り物: 刀
+持ち主: C001
+基準額: 10000
+画像: weapons/app-store/mikazuki-munechika-appstore-v1.webp
+わざ: sit_steal_enemy_item
+[/アイテム]
+
+[アイテム WREF-014]
+名前: 鬼丸国綱
+種別: 武器
+売り物: 刀
+持ち主: C001
+基準額: 10000
+画像: weapons/app-store/onimaru-kunitsuna-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-017]
+名前: へし切長谷部
+種別: 武器
+売り物: 刀
+持ち主: C002
+基準額: 10000
+画像: weapons/app-store/heshikiri-hasebe-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-020]
+名前: 骨喰藤四郎
+種別: 武器
+売り物: 刀
+持ち主: C002
+基準額: 10000
+画像: weapons/app-store/honebami-toushirou-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-018]
+名前: 義元左文字
+種別: 武器
+売り物: 刀
+持ち主: C002
+基準額: 10000
+画像: weapons/app-store/yoshimoto-samonji-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-019]
+名前: 山姥切国広
+種別: 武器
+売り物: 刀
+持ち主: C002
+基準額: 10000
+画像: weapons/app-store/yamanbagiri-kunihiro-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-021]
+名前: 村正
+種別: 武器
+売り物: 刀
+持ち主: C002
+基準額: 10000
+画像: weapons/app-store/muramasa-appstore-v1.webp
+わざ: sit_steal_enemy_item
+[/アイテム]
+
+[アイテム WREF-026]
+名前: 長曽祢虎徹
+種別: 武器
+売り物: 刀
+持ち主: C003
+基準額: 10000
+画像: weapons/app-store/nagasono-kotetsu-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-029]
+名前: 源清麿
+種別: 武器
+売り物: 刀
+持ち主: C003
+基準額: 10000
+画像: weapons/app-store/minamoto-kiyomaro-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-028]
+名前: 水心子正秀
+種別: 武器
+売り物: 刀
+持ち主: C003
+基準額: 10000
+画像: weapons/app-store/suishinshi-masahide-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-030]
+名前: 和泉守兼定
+種別: 武器
+売り物: 刀
+持ち主: C003
+基準額: 10000
+画像: weapons/app-store/izuminokami-kanesada-appstore-v1.webp
+[/アイテム]
+
+[アイテム WREF-031]
+名前: 加州清光
+種別: 武器
+売り物: 刀
+持ち主: C003
+基準額: 10000
+画像: weapons/app-store/kashu-kiyomitsu-appstore-v1.webp
 [/アイテム]
 
 [呪文 MAG-07]

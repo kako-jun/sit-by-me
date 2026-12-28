@@ -1,6 +1,6 @@
 {
   "_provenance": {
-    "input_sha": "1f8c09263e481ddaaf4acaff4d1e8181ba45c6473fb8df7077a3b666fcac1c78"
+    "input_sha": "00370835780dcabd7b4844a7f4076f164a5d35e26537a0fe72d1b2d4ba71438b"
   },
   "slot": 0,
   "sceneId": null,
@@ -42,13 +42,34 @@
       "sit_heal_full_single": 1,
       "sit_revive_down_single": 2
     },
-    "equipment": {},
-    "gold": 0,
+    "equipment": {
+      "C001": [
+        "WREF-009"
+      ],
+      "C002": [
+        "WREF-021"
+      ]
+    },
+    "gold": 50000,
     "field": {
       "sceneId": "sample_field",
       "x": 836,
       "y": 650,
       "facing": "down"
+    },
+    "gear": {
+      "owned": {
+        "C001": [
+          "WREF-009"
+        ],
+        "C002": [
+          "WREF-021"
+        ]
+      },
+      "blade": {
+        "C001": "WREF-009",
+        "C002": "WREF-021"
+      }
     }
   }
 }

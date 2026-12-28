@@ -48,6 +48,7 @@ kako-jun に見せる「最初に遊べる範囲」の全部入りサンプル�
 | イベントのセリフ・脚本 | 台帳（[イベント/](../ledger/イベント/)・[NPCセリフ.yaml](../ledger/NPCセリフ.yaml)・[NPC配置.yaml](../ledger/NPC配置.yaml)）。`play/` の md は台帳から生成するスナップショット（[#250](https://github.com/kako-jun/sit-by-me/issues/250)） |
 | 敵・魔法・人物 | [敵.yaml](../ledger/敵.yaml)・[魔法.yaml](../ledger/魔法.yaml)・[人物.yaml](../ledger/人物.yaml) |
 | 回復アイテム（どうぐ） | [アイテム.yaml](../ledger/アイテム.yaml)（効果の量は暫定。所持個数は [再開点](../ledger/再開点/) の台帳の「所持品」。案の正本は #237） |
+| 刀（そうび・アプリストア）と ぬすむ（わざ） | [刀配分案.yaml](../ledger/刀配分案.yaml)・[刀能力配分案.yaml](../ledger/刀能力配分案.yaml)・[特技.yaml](../ledger/特技.yaml)・[敵戦利品.yaml](../ledger/敵戦利品.yaml)（成功率・レア率は暫定。持たせる刀と所持金は [再開点](../ledger/再開点/) の台帳の「刀」「所持金」） |
 | 数値（能力値・経験値・価格） | 台帳に数値は無い。案は [#237](https://github.com/kako-jun/sit-by-me/issues/237)（暫定と明記する） |
 | 戦闘背景 | [戦闘背景.yaml](../ledger/戦闘背景.yaml)（[#267](https://github.com/kako-jun/sit-by-me/issues/267)） |
 | 寺町の画像（背景素材） | [素材.yaml](../ledger/素材.yaml)・[MAP.yaml](../ledger/MAP.yaml)（[#191](https://github.com/kako-jun/sit-by-me/issues/191)） |

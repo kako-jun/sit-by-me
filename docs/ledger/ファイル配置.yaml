@@ -829,7 +829,7 @@
 - "配置ID": "play-resume-saves"
   "パターン": "play/saves/[a-z0-9_]+\\.save\\.json"
   "種別": "生成物（再開用セーブ JSON）"
-  "用途": "name-name の ?resume= で読むセーブ。再開点の台帳から生成"
+  "用途": "name-name の ?save=<再開点ID>（または ?resume=）で読むセーブ。再開点の台帳から生成"
   "所有表": ""
   "生成元": "uv run python3 scripts/build_ledger.py build"
   "到達": "許可"
