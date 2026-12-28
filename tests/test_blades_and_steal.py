@@ -76,9 +76,13 @@ class GeneratedBlades(unittest.TestCase):
         self.assertEqual(len(saves), 6)
         held = {"C001": "WREF-009", "C002": "WREF-021"}
         owned = {o: [b] for o, b in held.items()}
+        # equipment には魔石も並ぶ（test_magicite.py で検査する）。ここは刀だけを見る
+        def blades_of(rpg):
+            return {o: [i for i in v if i.startswith("WREF-")] for o, v in rpg["equipment"].items() if v[0].startswith("WREF-")}
+
         for path, rpg in saves.items():
             with self.subTest(path=path):
-                self.assertEqual(rpg["equipment"], owned)
+                self.assertEqual(blades_of(rpg), owned)
                 self.assertEqual(rpg["gear"], {"owned": owned, "blade": held})
                 self.assertEqual(rpg["gold"], 50000)
                 for owner, blade in held.items():

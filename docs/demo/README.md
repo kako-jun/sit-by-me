@@ -32,6 +32,7 @@ kako-jun に見せる「最初に遊べる範囲」の全部入りサンプル�
 - 承認済み: 背景の画像と戦闘背景（旧版の歩行マスクも）。承認待ち（暫定）: 2026-11-15 に差し替えた歩行マスク（A-1363）と前面レイヤー（A-1365）。いずれも [素材.yaml](../ledger/素材.yaml) に登録済み。[sample-field](../production/sample-field/SMP-01-plan.json) のモックが設計の元。
 - 歩ける場面 `sample_field`（歩行マスク・戦闘背景 BG013・サンプル専用のエンカウント）と再開点 `sample_field_walk` は field_md.py が play/ に生成する（サンプル専用・暫定。敵は M101・M104・M148 の仮の数値で、数値の正本は [#237](https://github.com/kako-jun/sit-by-me/issues/237)）。マップ端の切り替えは作らない。
 - 買い物場所: `sample_field` の奥の光の柱の足元へ歩いて入ると店が開く（決定 `DEMO.sample-shop-in-sample-field`。位置は [サンプルMAP.yaml](../ledger/サンプルMAP.yaml)、並ぶ品と値段は [アイテム.yaml](../ledger/アイテム.yaml)。値段は暫定）。
+- 召喚獣と魔石: 持ち主は決定 `SIT.magicite-story-holders`。デモで最初から装備させるのは実装側の仮置き。**刀を持った既存のブラウザのセーブを続きから遊ぶと C001・C002 には魔石が付かない**（エンジンは、セーブに装備のある人物には初期装備を入れない）ので、始めから、または `?save=<再開点ID>`（[play/README.md](../../play/README.md)）で始める。装備中の魔石の属性は、召喚のほか通常の攻撃の属性と耐性にも効く（エンジンの仕様は name-name の「魔石」）。
 
 ## 見せ方（確認の仕方）
 
@@ -50,6 +51,7 @@ kako-jun に見せる「最初に遊べる範囲」の全部入りサンプル�
 | 敵・魔法・人物 | [敵.yaml](../ledger/敵.yaml)・[魔法.yaml](../ledger/魔法.yaml)・[人物.yaml](../ledger/人物.yaml) |
 | 回復アイテム（どうぐ） | [アイテム.yaml](../ledger/アイテム.yaml)（効果の量と価格は暫定。所持個数は [再開点](../ledger/再開点/) の台帳の「所持品」。案の正本は #237） |
 | 刀（そうび・アプリストア）と ぬすむ（わざ） | [刀配分案.yaml](../ledger/刀配分案.yaml)・[刀能力配分案.yaml](../ledger/刀能力配分案.yaml)・[特技.yaml](../ledger/特技.yaml)・[敵戦利品.yaml](../ledger/敵戦利品.yaml)（成功率・レア率は暫定。持たせる刀と所持金は [再開点](../ledger/再開点/) の台帳の「刀」「所持金」） |
+| 召喚獣と魔石（まほう の一覧から召喚） | [魔石.yaml](../ledger/魔石.yaml)・[召喚獣.yaml](../ledger/召喚獣.yaml)（持ち主は決定 `SIT.magicite-story-holders`。召喚の対象と効果量は暫定） |
 | 数値（能力値・経験値・価格） | 能力値・経験値の数値は台帳に無い。価格は [アイテム.yaml](../ledger/アイテム.yaml) の「価格」（暫定）と刀の値段の決定 `SIT.blade-*`。案は [#237](https://github.com/kako-jun/sit-by-me/issues/237)（暫定と明記する） |
 | 戦闘背景 | [戦闘背景.yaml](../ledger/戦闘背景.yaml)（[#267](https://github.com/kako-jun/sit-by-me/issues/267)） |
 | 寺町の画像（背景素材） | [素材.yaml](../ledger/素材.yaml)・[MAP.yaml](../ledger/MAP.yaml)（[#191](https://github.com/kako-jun/sit-by-me/issues/191)） |

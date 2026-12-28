@@ -32,7 +32,7 @@ class FieldMdCase(unittest.TestCase):
         (ledger / "イベント").mkdir(parents=True)
         for ident in EVENT_IDS:
             shutil.copy(REAL / "docs/ledger/イベント" / f"{ident}.yaml", ledger / "イベント")
-        for name in ("敵", "敵サイズ", "人物", "魔法", "アイテム", "特技", "刀配分案", "刀能力配分案", "刀候補", "敵戦利品", "決定", "サンプルMAP", "素材", "戦闘背景"):
+        for name in ("敵", "敵サイズ", "人物", "魔法", "アイテム", "特技", "刀配分案", "刀能力配分案", "刀候補", "敵戦利品", "決定", "サンプルMAP", "素材", "戦闘背景", "魔石", "召喚獣"):
             shutil.copy(REAL / "docs/ledger" / f"{name}.yaml", ledger)
         shutil.copytree(REAL / "docs/ledger/再開点", ledger / "再開点")
         shutil.copytree(REAL / "play", self.tmp / "play")
@@ -49,6 +49,10 @@ class FieldMdCase(unittest.TestCase):
         for rel in ("fields/reference/sample-field-smp01-adopted.webp", "fields/masks/SMP-01-mask.webp", "fields/foreground/SMP-01-foreground.webp", "fields/reference/teramachi-grounds-exterior-trm03-adopted.webp", "fields/masks/TRM-03-exterior-mask.webp",
                     "fields/play/bg012.webp", "fields/play/bg013.webp", *[f"enemies/{m}.webp" for m in field_md.SAMPLE_ENEMY_STATS]):
             path = self.tmp / "assets/images" / rel
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.touch()
+        for row in yaml.safe_load((REAL / "docs/ledger/魔石.yaml").read_text(encoding="utf-8")):
+            path = self.tmp / row["戦闘の絵"]
             path.parent.mkdir(parents=True, exist_ok=True)
             path.touch()
         blades = self.tmp / "assets/images/weapons/app-store"
@@ -637,7 +641,8 @@ class ResumeSaves(FieldMdCase):
 
         rpg = json.loads(self.out("play/saves/opening_battle_fight.save.json"))["rpg"]
         self.assertEqual(rpg["version"], 1)
-        self.assertEqual(rpg["equipment"], {"C001": ["WREF-009"], "C002": ["WREF-021"]})
+        self.assertEqual(rpg["equipment"], {"C001": ["WREF-009", "sit_summon_fire_stone"], "C002": ["WREF-021", "sit_summon_water_stone"],
+                                                     "C003": ["sit_summon_earth_stone"], "C004": ["sit_summon_wind_stone"]})
         self.assertEqual([p["id"] for p in rpg["party"]], ["C001", "C002", "C003", "C004"])
         self.assertEqual(rpg["battle"]["enemies"][0]["id"], "M001")
         # 劇戦闘の脚本（name-name #1233）: id は場面の [戦闘 id]。ゲージが最初のコマンド待ちなので経過ターン 0

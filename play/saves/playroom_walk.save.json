@@ -1,6 +1,6 @@
 {
   "_provenance": {
-    "input_sha": "30b6698d2ade771d8f30d9152c3463b59cf0434749779341aeea351259134879"
+    "input_sha": "1c03a4fcba80ce6b444172ef117721084e5ea615ea1e05e70cff4dcc70e78fa0"
   },
   "slot": 0,
   "sceneId": null,
@@ -44,10 +44,18 @@
     },
     "equipment": {
       "C001": [
-        "WREF-009"
+        "WREF-009",
+        "sit_summon_fire_stone"
       ],
       "C002": [
-        "WREF-021"
+        "WREF-021",
+        "sit_summon_water_stone"
+      ],
+      "C003": [
+        "sit_summon_earth_stone"
+      ],
+      "C004": [
+        "sit_summon_wind_stone"
       ]
     },
     "gold": 50000,

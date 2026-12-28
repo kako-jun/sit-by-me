@@ -3,7 +3,7 @@ engine: name-name
 title: 共通定義
 hidden: true
 ---
-<!-- 生成物。台帳が正本。編集しない。 暫定: 数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量と価格は仮値。所持個数は再開点の台帳の仮値）。刀は台帳 刀配分案の採用20本（値段は決定 SIT.blade-*。能力値は未決で付けない）。特技は台帳 特技.yaml（成功率・レア率は仮値）。サンプル専用・暫定: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2） -->
+<!-- 生成物。台帳が正本。編集しない。 暫定: 数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量と価格は仮値。所持個数は再開点の台帳の仮値）。刀は台帳 刀配分案の採用20本（値段は決定 SIT.blade-*。能力値は未決で付けない）。特技は台帳 特技.yaml（成功率・レア率は仮値）。召喚獣と魔石は台帳 魔石.yaml・召喚獣.yaml（持ち主は決定 SIT.magicite-story-holders。召喚の対象と効果量は仮値）。サンプル専用・暫定: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2） -->
 
 ## data: 共通定義
 
@@ -272,6 +272,58 @@ GOLD: 20
 画像: weapons/app-store/kashu-kiyomitsu-appstore-v1.webp
 [/アイテム]
 
+[召喚獣 S004]
+名前: 火の召喚獣
+属性: fire
+画像: summons/S004.webp
+対象: 相手全体
+効果: damage 200..240 type=fire
+[/召喚獣]
+
+[魔石 sit_summon_fire_stone]
+名前: 火の召喚獣の魔石
+召喚獣id: S004
+[/魔石]
+
+[召喚獣 S001]
+名前: 日本海の召喚獣
+属性: water
+画像: summons/S001-core.webp
+対象: 相手全体
+効果: damage 200..240 type=water
+[/召喚獣]
+
+[魔石 sit_summon_water_stone]
+名前: 日本海の召喚獣の魔石
+召喚獣id: S001
+[/魔石]
+
+[召喚獣 S005]
+名前: 土の召喚獣
+属性: earth
+画像: summons/S005-city.webp
+対象: 相手全体
+効果: damage 200..240 type=earth
+[/召喚獣]
+
+[魔石 sit_summon_earth_stone]
+名前: 土の召喚獣の魔石
+召喚獣id: S005
+[/魔石]
+
+[召喚獣 S003]
+名前: 内灘の風の召喚獣
+属性: wind
+画像: summons/S003.webp
+対象: 相手全体
+効果: damage 200..240 type=wind
+[/召喚獣]
+
+[魔石 sit_summon_wind_stone]
+名前: 内灘の風の召喚獣の魔石
+召喚獣id: S003
+[/魔石]
+
 [呪文 MAG-07]
 名前: おにぱんち
 MP: 0
@@ -299,6 +351,7 @@ AGI: 10
 成長: hp+10, atk+2, def+1, agi+1
 人物: C001
 形態: elementary
+魔石: sit_summon_fire_stone
 [/パーティ]
 
 [パーティ C002]
@@ -314,6 +367,7 @@ AGI: 10
 成長: hp+10, atk+2, def+1, agi+1
 人物: C002
 形態: elementary
+魔石: sit_summon_water_stone
 [/パーティ]
 
 [パーティ C003]
@@ -329,6 +383,7 @@ AGI: 10
 成長: hp+10, atk+2, def+1, agi+1
 人物: C003
 形態: elementary
+魔石: sit_summon_earth_stone
 [/パーティ]
 
 [パーティ C004]
@@ -344,4 +399,5 @@ AGI: 10
 成長: hp+10, atk+2, def+1, agi+1
 人物: C004
 形態: elementary
+魔石: sit_summon_wind_stone
 [/パーティ]
