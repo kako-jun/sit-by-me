@@ -36,10 +36,10 @@ class GeneratedMagicite(unittest.TestCase):
                 self.assertIn(f"type={element}\n", self.beasts[beast])
         self.assertEqual(len({self.stone_of(c) for c in HOLDERS}), 4)
 
-    def test_transforming_beasts_use_the_first_form_and_images_exist(self):
+    def test_battle_images_follow_the_ledger_and_exist(self):
         images = {b: re.search(r"^画像: (\S+)$", v, re.M)[1] for b, v in self.beasts.items()}
-        self.assertEqual(images, {"S001": "summons/S001-core.webp", "S003": "summons/S003.webp",
-                                  "S004": "summons/S004.webp", "S005": "summons/S005-city.webp"})
+        self.assertEqual(images, {"S001": "summons/S001.webp", "S003": "summons/S003.webp",
+                                  "S004": "summons/S004.webp", "S005": "summons/S005-full.webp"})
         for path in images.values():
             self.assertTrue((ROOT / "assets/images" / path).is_file(), path)
 

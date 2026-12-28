@@ -288,7 +288,7 @@ GOLD: 20
 [召喚獣 S001]
 名前: 日本海の召喚獣
 属性: water
-画像: summons/S001-core.webp
+画像: summons/S001.webp
 対象: 相手全体
 効果: damage 200..240 type=water
 [/召喚獣]
@@ -301,7 +301,7 @@ GOLD: 20
 [召喚獣 S005]
 名前: 土の召喚獣
 属性: earth
-画像: summons/S005-city.webp
+画像: summons/S005-full.webp
 対象: 相手全体
 効果: damage 200..240 type=earth
 [/召喚獣]
