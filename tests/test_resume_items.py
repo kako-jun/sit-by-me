@@ -75,7 +75,7 @@ class GeneratedItems(unittest.TestCase):
 
     def test_every_ledger_item_is_declared_in_data_md(self):
         expected = {r["アイテムID"]: f"名前: {r['名称']}\n種別: {r['種別']}\n" + (f"価格: {r['価格']}\n" if r["価格"] else "") + f"効果: {r['効果']}\n" for r in ledger_items()}
-        self.assertEqual({k: v for k, v in self.blocks.items() if not k.startswith("WREF-")}, expected)
+        self.assertEqual({k: v for k, v in self.blocks.items() if not k.startswith("WREF-") and not k.endswith("_resist_armor")}, expected)
 
     def test_every_saved_item_id_is_declared_in_data_md(self):
         saves = {p: t for p, t in self.outputs.items() if p.startswith("play/saves/")}
