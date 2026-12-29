@@ -3,7 +3,7 @@ engine: name-name
 title: 共通定義
 hidden: true
 ---
-<!-- 生成物。台帳が正本。編集しない。 暫定: 数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量と価格は仮値。所持個数は再開点の台帳の仮値）。刀は台帳 刀配分案の採用20本（値段は決定 SIT.blade-*。能力値は未決で付けない）。特技は台帳 特技.yaml（成功率・レア率は仮値）。召喚獣と魔石は台帳 魔石.yaml・召喚獣.yaml（持ち主は決定 SIT.magicite-story-holders。召喚の対象と効果量は仮値）。サンプル専用・暫定: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2） -->
+<!-- 生成物。台帳が正本。編集しない。 暫定: 数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量と価格は仮値。所持個数は再開点の台帳の仮値）。刀は台帳 刀配分案の採用20本（値段は決定 SIT.blade-*。能力値は未決で付けない）。特技は台帳 特技.yaml（成功率・レア率、敵の技の威力と使う順は仮値）。防具は台帳 防具.yaml（値段は決定 SIT.blade-armor-price-same-fixed。属性防御だけで能力値は未決）。召喚獣と魔石は台帳 魔石.yaml・召喚獣.yaml（持ち主は決定 SIT.magicite-story-holders。召喚の対象と効果量は仮値）。サンプル専用・暫定: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2） -->
 
 ## data: 共通定義
 
@@ -11,6 +11,7 @@ hidden: true
 [歩行絵 主人公 人物=C001 形態=elementary]
 [操作画像 手=ui/hand-cursor-v1.webp 選択マーク=ui/select-mark-cone-v1.webp]
 [通貨名: 円]
+[フィールド設定 防具の共有=on]
 [メニュー: item, magic, equip, appstore, magicite, job, status, save, config]
 
 [モンスター M001]
@@ -35,6 +36,7 @@ GOLD: 30
 スプライト: enemies/M101.webp
 ぬすむ: sit_heal_hp_single
 ぬすむレア: sit_revive_down_single
+行動: 条件=常に 順番=sit_earth_damage_single > こうげき
 [/モンスター]
 
 [モンスター M104]
@@ -88,6 +90,12 @@ GOLD: 20
 名前: ぬすむ
 対象: 相手単体
 効果: steal 確率=50 レア率=6
+[/特技]
+
+[特技 sit_earth_damage_single]
+名前: どろだらけ
+対象: 相手単体
+効果: damage 20..30 type=earth
 [/特技]
 
 [アイテム WREF-001]
@@ -270,6 +278,54 @@ GOLD: 20
 持ち主: C003
 基準額: 10000
 画像: weapons/app-store/kashu-kiyomitsu-appstore-v1.webp
+[/アイテム]
+
+[アイテム sit_fire_resist_armor]
+名前: 赤糸威
+種別: 防具
+売り物: 防具
+価格: 5000
+属性: fire
+[/アイテム]
+
+[アイテム sit_water_resist_armor]
+名前: 紺糸威
+種別: 防具
+売り物: 防具
+価格: 5000
+属性: water
+[/アイテム]
+
+[アイテム sit_ice_resist_armor]
+名前: 白糸威
+種別: 防具
+売り物: 防具
+価格: 5000
+属性: ice
+[/アイテム]
+
+[アイテム sit_wind_resist_armor]
+名前: 萌黄威
+種別: 防具
+売り物: 防具
+価格: 5000
+属性: wind
+[/アイテム]
+
+[アイテム sit_earth_resist_armor]
+名前: 黄櫨匂威
+種別: 防具
+売り物: 防具
+価格: 5000
+属性: earth
+[/アイテム]
+
+[アイテム sit_thunder_resist_armor]
+名前: 紫糸威
+種別: 防具
+売り物: 防具
+価格: 5000
+属性: thunder
 [/アイテム]
 
 [召喚獣 S004]

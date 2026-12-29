@@ -32,7 +32,7 @@ class FieldMdCase(unittest.TestCase):
         (ledger / "イベント").mkdir(parents=True)
         for ident in EVENT_IDS:
             shutil.copy(REAL / "docs/ledger/イベント" / f"{ident}.yaml", ledger / "イベント")
-        for name in ("敵", "敵サイズ", "人物", "魔法", "アイテム", "特技", "刀配分案", "刀能力配分案", "刀候補", "敵戦利品", "決定", "サンプルMAP", "素材", "戦闘背景", "魔石", "召喚獣"):
+        for name in ("敵", "敵サイズ", "人物", "魔法", "アイテム", "特技", "刀配分案", "刀能力配分案", "刀候補", "敵戦利品", "決定", "サンプルMAP", "素材", "戦闘背景", "魔石", "召喚獣", "防具"):
             shutil.copy(REAL / "docs/ledger" / f"{name}.yaml", ledger)
         shutil.copytree(REAL / "docs/ledger/再開点", ledger / "再開点")
         shutil.copytree(REAL / "play", self.tmp / "play")

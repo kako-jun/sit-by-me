@@ -438,7 +438,7 @@ def _skill_and_blade_lines():
     return lines
 
 
-ELEMENTS = {"火": "fire", "水": "water", "土": "earth", "風": "wind"}  # 召喚獣.yaml の属性 → name-name の属性 id
+ELEMENTS = {"火": "fire", "水": "water", "氷": "ice", "風": "wind", "土": "earth", "雷": "thunder"}  # 台帳の属性 → name-name の属性 id
 
 
 def magicites():
@@ -490,6 +490,37 @@ def _magicite_lines(stones):
     return lines
 
 
+def _armor_lines():
+    """防具（タブレット）の売り物。持ち主は書かない（4人共通）。属性防御だけで、能力値は未決なので出さない。
+
+    出典URLの無い名（実在を確認していない名）と、知らない属性は FAIL。
+    """
+    lines = []
+    for row in _table("防具"):
+        ident, element = row["防具ID"], ELEMENTS.get(row["属性"])
+        if not element:
+            raise SystemExit(f"{ident}: 属性 {row['属性']!r} が分かりません")
+        if not str(row["出典URL"]).startswith("https://"):
+            raise SystemExit(f"{ident}: 名称の実在を確認した出典URLがありません")
+        if not re.fullmatch(r"[1-9][0-9]*", str(row["価格"])):
+            raise SystemExit(f"{ident}: 価格は 1 以上の整数: {row['価格']!r}")
+        lines += [f"[アイテム {ident}]", f"名前: {row['名称']}", "種別: 防具", "売り物: 防具",
+                  f"価格: {row['価格']}", f"属性: {element}", "[/アイテム]", ""]
+    return lines
+
+
+def _enemy_skills():
+    """敵ID → その敵が使う特技ID（特技.yaml の「使う敵」）。敵台帳に無い ID は FAIL。"""
+    enemies = {r["敵ID"] for r in _table("敵")}
+    used = {}
+    for row in _table("特技"):
+        for mid in filter(None, str(row["使う敵"]).split(";")):
+            if mid not in enemies:
+                raise SystemExit(f"{row['特技ID']}: 使う敵 {mid} が敵台帳にありません")
+            used.setdefault(mid, []).append(row["特技ID"])
+    return used
+
+
 def _price(item):
     """アイテム台帳の「価格」（円）。name-name の `価格:` は 0 以上の整数。"""
     price = str(item["価格"])
@@ -512,6 +543,8 @@ def render_data(records, sample=None):
         "[操作画像 手=ui/hand-cursor-v1.webp 選択マーク=ui/select-mark-cone-v1.webp]",
         # 通貨は円（ギルにしない）: docs/decisions.md 183 行
         "[通貨名: 円]",
+        # 防具は1回買えば4人の誰でも装備できる（決定 SIT.armor-shared-equip。name-name #1240）
+        "[フィールド設定 防具の共有=on]",
         # フィールドメニュー 9 項目と順序（ロードは入れない）: docs/systems.md 88 行
         "[メニュー: item, magic, equip, appstore, magicite, job, status, save, config]",
         "",
@@ -519,6 +552,7 @@ def render_data(records, sample=None):
     sizes = _enemy_sizes()
     loot = {r["敵ID"]: r for r in _table("敵戦利品")}
     goods = {r["アイテムID"] for r in _table("アイテム")}
+    enemy_skills = _enemy_skills()
     for mid in monster_ids:
         enemy = enemies[mid]
         if mid in SAMPLE_ENEMY_STATS:
@@ -536,6 +570,8 @@ def render_data(records, sample=None):
             *([f"サイズ: {sizes[mid]}"] if mid in sizes else []),
             f"スプライト: {MONSTER_SPRITE.format(id=mid)}",
             *_steal_lines(mid, loot.get(mid), goods),
+            # 敵の技は通常攻撃と交互に使う（技が先。頻度は暫定。特技.yaml の「暫定」）
+            *([f"行動: 条件=常に 順番={' > '.join(enemy_skills[mid])} > こうげき"] if mid in enemy_skills else []),
             "[/モンスター]",
             "",
         ]
@@ -543,6 +579,7 @@ def render_data(records, sample=None):
         lines += [f"[アイテム {item['アイテムID']}]", f"名前: {item['名称']}", f"種別: {item['種別']}", *([f"価格: {_price(item)}"] if item.get("価格") else []),
                   f"効果: {item['効果']}", "[/アイテム]", ""]
     lines += _skill_and_blade_lines()
+    lines += _armor_lines()
     stones = magicites()
     lines += _magicite_lines(stones)
     held = {r["人物ID"]: r["魔石ID"] for r in stones}
@@ -566,7 +603,7 @@ def render_data(records, sample=None):
             "[/パーティ]",
             "",
         ]
-    note = "数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量と価格は仮値。所持個数は再開点の台帳の仮値）。刀は台帳 刀配分案の採用20本（値段は決定 SIT.blade-*。能力値は未決で付けない）。特技は台帳 特技.yaml（成功率・レア率は仮値）。召喚獣と魔石は台帳 魔石.yaml・召喚獣.yaml（持ち主は決定 SIT.magicite-story-holders。召喚の対象と効果量は仮値）"
+    note = "数値は台帳 opening_battle の暫定を参照（HP・ATK・DEF・AGI と魔法の効果は仮値）。魔法は台帳 魔法.yaml の MAG-07・MAG-08 だけ。アイテムは台帳 アイテム.yaml（効果の量と価格は仮値。所持個数は再開点の台帳の仮値）。刀は台帳 刀配分案の採用20本（値段は決定 SIT.blade-*。能力値は未決で付けない）。特技は台帳 特技.yaml（成功率・レア率、敵の技の威力と使う順は仮値）。防具は台帳 防具.yaml（値段は決定 SIT.blade-armor-price-same-fixed。属性防御だけで能力値は未決）。召喚獣と魔石は台帳 魔石.yaml・召喚獣.yaml（持ち主は決定 SIT.magicite-story-holders。召喚の対象と効果量は仮値）"
     if sample and sample["encounter"]:
         note += f"。{SAMPLE_NOTE}: M101・M104・M148 の HP・ATK・DEF・AGI・EXP・GOLD も仮値（M001 の仮値とは別。HP・AGI は敵ごとの行動回数の差が出る値。数値の正本は #237）。味方 C001〜C004 の経験値表・成長も暫定値（生存者への等分で3〜4戦で Lv2）"
     return f"{head}\n{_head(note)}\n\n" + "\n".join(lines).rstrip() + "\n"
@@ -574,7 +611,7 @@ def render_data(records, sample=None):
 
 def render_readme(records, sample=None):
     rows = ["| 生成ファイル | 正本 |", "|---|---|", "| [script.md](ja/script.md)（入口） | 台帳 docs/ledger/イベント/%s.yaml の出現位置 |" % ENTRY_EVENT,
-            "| [data.md](ja/data.md) | 敵.yaml・人物.yaml・アイテム.yaml・特技.yaml・刀配分案.yaml・敵戦利品.yaml・魔石.yaml・召喚獣.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |"]
+            "| [data.md](ja/data.md) | 敵.yaml・人物.yaml・アイテム.yaml・特技.yaml・刀配分案.yaml・防具.yaml・敵戦利品.yaml・魔石.yaml・召喚獣.yaml・イベント台帳の敵（数値は opening_battle の暫定列を参照） |"]
     for ident in FIELD_EVENTS:
         rows.append(f"| [events/{ident}.md](ja/events/{ident}.md) | [{ident}.yaml](../docs/ledger/イベント/{ident}.yaml) |")
     if sample:
@@ -713,7 +750,7 @@ def outputs():
         r = yaml.safe_load(path.read_text(encoding="utf-8"))
         if str(r.get("場面ID")) == SAMPLE_SCENE and "@" + str(r.get("位置")) != sample["position"]:
             raise SystemExit(f"{path.stem}: 位置 {r.get('位置')} がサンプルの出現位置 {sample['position'][1:]} と違います")
-    source = "イベント台帳|敵|人物|サンプルMAP|アイテム|特技|刀配分案|刀能力配分案|刀候補|敵戦利品|素材|決定|魔石|召喚獣"
+    source = "イベント台帳|敵|人物|サンプルMAP|アイテム|特技|刀配分案|刀能力配分案|刀候補|敵戦利品|素材|決定|魔石|召喚獣|防具"
     items = [
         ("G-play-script", "name-name 入口md", "play/ja/script.md", source, render_script(records)),
         ("G-play-data", "name-name 共通定義md", "play/ja/data.md", source, render_data(records, sample)),
