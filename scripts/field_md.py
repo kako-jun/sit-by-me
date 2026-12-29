@@ -543,6 +543,8 @@ def render_data(records, sample=None):
         "[操作画像 手=ui/hand-cursor-v1.webp 選択マーク=ui/select-mark-cone-v1.webp]",
         # 通貨は円（ギルにしない）: docs/decisions.md 183 行
         "[通貨名: 円]",
+        # 防具は1回買えば4人の誰でも装備できる（決定 SIT.armor-shared-equip。name-name #1240）
+        "[フィールド設定 防具の共有=on]",
         # フィールドメニュー 9 項目と順序（ロードは入れない）: docs/systems.md 88 行
         "[メニュー: item, magic, equip, appstore, magicite, job, status, save, config]",
         "",

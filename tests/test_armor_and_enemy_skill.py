@@ -26,6 +26,9 @@ class Generated(unittest.TestCase):
             self.assertEqual(set(armor), {"名前", "種別", "売り物", "価格", "属性"})
             self.assertEqual((armor["種別"], armor["価格"]), ("防具", "5000"))
 
+    def test_armor_is_shared(self):
+        self.assertEqual(self.data.count("[フィールド設定 防具の共有=on]"), 1)
+
     def test_only_the_road_roller_uses_the_mud_skill(self):
         self.assertIn("[特技 sit_earth_damage_single]\n名前: どろだらけ\n対象: 相手単体\n効果: damage 20..30 type=earth\n[/特技]", self.data)
         monsters = dict(re.findall(r"^\[モンスター (\S+)\]\n(.*?)^\[/モンスター\]$", self.data, re.M | re.S))
