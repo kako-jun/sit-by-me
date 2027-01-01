@@ -9,6 +9,12 @@
 
 すべての人物と物を、実写っぽい生成背景の上に立つアクリルスタンド風に統一する。エンジンは [name-name](https://github.com/kako-jun/name-name)。
 
+デモ（制作中）: https://name-name.llll-ll.com/play/sit-by-me
+
+## 状態
+
+制作中。画像正本は `assets/images/`（切り出しツールは `verification/characters/tools/`）。現在は寺町15枚（TRM-02〜TRM-16。旧TRM-01は統合で廃止）の全再作成に先立つ契約・プロンプト整備と素材ID配置を進めている。
+
 ## ドキュメント
 
 - **[ドキュメント入口（INDEX）](docs/INDEX.md)**: 全ドキュメント・台帳・ツール・スキルへの入口
@@ -22,6 +28,18 @@
 - [ロードマップ](docs/roadmap.md)
 - [素材ID配置・移行記録](docs/production/asset-layout.md)
 
-## 状態
+## コントリビュート
 
-制作中。画像正本は `assets/images/`（切り出しツールは `verification/characters/tools/`）。現在は寺町15枚（TRM-02〜TRM-16。旧TRM-01は統合で廃止）の全再作成に先立つ契約・プロンプト整備と素材ID配置を進めている。
+不具合の報告と、不具合を直す Pull Request を歓迎します。Pull Request を送った場合、kako-jun がその内容を利用・改変・再配布できることに同意したものとみなします。
+
+## 作者
+
+kako-jun — https://llll-ll.com / https://github.com/kako-jun
+
+## ライセンス
+
+Copyright (c) 2026 kako-jun. All rights reserved.
+
+サードパーティの素材（コード、フォント、画像、データ）は、それぞれのライセンスに従います。
+
+全文は [LICENSE](LICENSE) にあります。
