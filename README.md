@@ -1,5 +1,10 @@
 # Sit by Me
 
+<p>
+  <a href="https://nostalgic.llll-ll.com"><img src="https://api.nostalgic.llll-ll.com/visit?action=increment&id=github-a5564b03&format=image&theme=github" alt="Visitors" align="middle"></a>
+  <a href="https://nostalgic.llll-ll.com/yokoso"><img src="https://api.nostalgic.llll-ll.com/yokoso?action=get&id=github-a5564b03&format=image" alt="Welcome" align="middle"></a>
+</p>
+
 実写っぽい生成画像の風景と物が敵になる、現実ファンタジーのサイドビュー RPG。幼稚園の劇から始まり、人生を体感する成長物語。車椅子の主人公と、隣に座る人の物語。
 
 すべての人物と物を、実写っぽい生成背景の上に立つアクリルスタンド風に統一する。エンジンは [name-name](https://github.com/kako-jun/name-name)。
